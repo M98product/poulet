@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mine · Kyanos</title>
+<meta name="description" content="Mine Kyanos from your browser or with the CLI miner. Permissionless keccak-256 Proof of Work.">
+<link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="stylesheet" href="css/site.css">
+<script type="module">import './js/ui.js';</script>
+</head>
+<body>
+<div id="site-header"></div>
+<main class="wrap">
+  <div class="page-head">
+    <h1>Mine Kyanos.</h1>
+    <p class="section-sub">Keccak-256 Proof of Work, open to anyone. Choose where the reward goes, choose your threads, press start. The first valid nonce wins the block.</p>
+    <div style="margin-top:18px" id="mode"></div>
+  </div>
+
+  <div class="split" style="align-items:start;margin-top:32px">
+    <div class="card-inset pad">
+      <h3 class="heading" style="font-size:1.7rem;margin:0 0 18px">Browser miner</h3>
+      <div class="field"><label for="addr">Reward address</label><input class="input" id="addr" placeholder="0x… (your Kyanos address)" spellcheck="false" autocomplete="off"></div>
+      <div class="muted" style="font-size:13px;margin:-8px 0 16px" id="addr-hint"></div>
+      <div class="field"><label for="threads">Threads: <b id="threads-v">2</b></label><input type="range" id="threads" min="1" max="8" value="2"></div>
+      <div class="btn-row"><button class="btn btn-spark" id="start">Start mining</button><button class="btn btn-outline hidden" id="stop">Stop</button></div>
+      <div class="kv" style="margin-top:28px">
+        <div>Status</div><div id="m-status">idle</div>
+        <div>Your hashrate</div><div id="m-rate">—</div>
+        <div>Working on</div><div id="m-job">—</div>
+        <div>Difficulty</div><div id="m-diff">—</div>
+        <div>Expected time</div><div id="m-eta">—</div>
+        <div>Blocks found</div><div id="m-found">0</div>
+        <div>Balance</div><div id="m-bal">—</div>
+      </div>
+    </div>
+    <div>
+      <h3 class="heading" style="font-size:1.7rem;margin:0 0 14px">Activity</h3>
+      <div class="log" id="log"><div class="muted" id="log-empty">Miner idle. Start it to see jobs and blocks here.</div></div>
+      <h3 class="heading" style="font-size:1.7rem;margin:36px 0 14px">Latest blocks</h3>
+      <table class="table"><thead><tr><th>Block</th><th>Miner</th><th>Txs</th><th>Age</th></tr></thead><tbody id="blocks"></tbody></table>
+    </div>
+  </div>
+
+  <section class="block">
+    <h2 class="section-title">Mine on a server.</h2>
+    <p class="section-sub">The CLI miner uses every core, talks to any node over JSON-RPC and needs no key: rewards are credited to the address you pass, and only that address's ML-DSA-65 key can spend them.</p>
+    <div class="split" style="align-items:start">
+      <pre class="code"><span class="c"># Node.js 18+, no dependencies</span>
+git clone https://github.com/M98product/poulet kyanos && cd kyanos
+node node/miner.js \
+  --rpc http://YOUR_NODE:8545/rpc \
+  --address 0xYOUR_KYANOS_ADDRESS \
+  --threads 8</pre>
+      <div class="kv">
+        <div>Algorithm</div><div>keccak-256(sealHash ‖ nonce<sub>u64</sub>) ≤ 2<sup>256</sup> / difficulty</div>
+        <div>Target block time</div><div>12 seconds, retargeted every block (damped, clamped ×0.75–×1.33)</div>
+        <div>Block reward</div><div>2 KYN, halving every 2,100,000 blocks · 8,400,000 KYN max</div>
+        <div>Fees</div><div>50 % to the miner, 50 % burned</div>
+        <div>Job API</div><div class="mono">kyn_getWork(address) → kyn_submitWork(job, nonce)</div>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script type="module">
+import { mountChrome, short, ago, fmtDiff, fmtHash, fmtKyn, fmtNum, modeBadge, esc } from './js/ui.js';
+import { getClient } from './js/client.js';
+import { loadWallet } from './js/wallet-store.js';
+import { Miner } from './js/miner.js';
+import { isAddress } from './js/chain/core.js';
+mountChrome();
+const client = await getClient();
+document.getElementById('mode').innerHTML = modeBadge(client);
+const $ = (id) => document.getElementById(id);
+const w = loadWallet();
+const saved = localStorage.getItem('kyanos.mine.addr');
+$('addr').value = saved || (w ? w.address : '');
+$('addr-hint').innerHTML = w ? `Using your wallet address. <a class="link" href="wallet.html">Open wallet</a>` : `No wallet yet. <a class="link" href="wallet.html">Create one</a> to get a post-quantum address.`;
+const cores = navigator.hardwareConcurrency || 4;
+$('threads').max = cores; $('threads').value = Math.max(1, Math.min(2, cores)); $('threads-v').textContent = $('threads').value;
+$('threads').oninput = () => { $('threads-v').textContent = $('threads').value; };
+const miner = new Miner(client);
+const log = (html) => { const l = $('log'); document.getElementById('log-empty')?.remove(); const d = document.createElement('div'); d.innerHTML = `<span class="muted">${new Date().toLocaleTimeString()}</span> ${html}`; l.prepend(d); while (l.children.length > 80) l.lastChild.remove(); };
+let rate = 0;
+miner.addEventListener('rate', (e) => { rate = e.detail; $('m-rate').textContent = fmtHash(rate); updEta(); });
+miner.addEventListener('job', (e) => { const j = e.detail; $('m-job').textContent = `block #${fmtNum(j.number)} · ${j.txs} tx`; $('m-diff').textContent = fmtDiff(j.difficulty) + ' hashes'; updEta(); log(`job for block #${fmtNum(j.number)} · difficulty ${fmtDiff(j.difficulty)}`); });
+miner.addEventListener('found', (e) => { $('m-found').textContent = miner.found; log(`<b class="spark-text">✔ sealed block #${fmtNum(e.detail.number)}</b> <a class="link" href="explorer.html#/block/${e.detail.number}">${short(e.detail.hash, 10, 4)}</a>`); refresh(); });
+miner.addEventListener('log', (e) => log(esc(e.detail)));
+miner.addEventListener('state', (e) => { $('m-status').innerHTML = e.detail ? '<span class="dot live" style="display:inline-block;margin-right:8px"></span>mining' : 'idle'; });
+function updEta() { const d = miner.job ? Number(miner.job.difficulty) : 0; $('m-eta').textContent = rate && d ? `~${Math.round(d / rate)} s per block at your hashrate (if you mine alone)` : '—'; }
+$('start').onclick = async () => {
+  const a = $('addr').value.trim().toLowerCase();
+  if (!isAddress(a)) { $('addr').focus(); log('✘ enter a valid 0x address (40 hex characters)'); return; }
+  localStorage.setItem('kyanos.mine.addr', a);
+  $('start').classList.add('hidden'); $('stop').classList.remove('hidden');
+  log(`starting ${$('threads').value} thread(s) → reward to ${short(a, 8, 6)}`);
+  await miner.start(a, Number($('threads').value));
+};
+$('stop').onclick = () => { miner.stop(); $('stop').classList.add('hidden'); $('start').classList.remove('hidden'); $('m-rate').textContent = '—'; log('stopped'); };
+async function refresh() {
+  try {
+    const blocks = await client.latestBlocks(8);
+    $('blocks').innerHTML = blocks.map((b) => `<tr><td class="h"><a href="explorer.html#/block/${b.number}">#${fmtNum(b.number)}</a></td><td class="mono"><a href="explorer.html#/address/${b.miner}">${short(b.miner, 8, 4)}</a></td><td>${b.transactions.length}</td><td class="muted">${b.number === 0 ? 'genesis' : ago(b.timestamp)}</td></tr>`).join('');
+    const a = $('addr').value.trim().toLowerCase();
+    if (isAddress(a)) { const acc = await client.getAccount(a); $('m-bal').textContent = fmtKyn(acc.balance) + ' KYN'; }
+  } catch (e) { log('✘ ' + esc(e.message)); }
+}
+refresh(); setInterval(refresh, 6000);
+</script>
+</body>
+</html>

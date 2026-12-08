@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kyanos — Proof of Work, built for the quantum age</title>
+<meta name="description" content="Kyanos is an independent Proof-of-Work Layer 1 combining permissionless mining, EVM smart contracts and post-quantum cryptography (ML-DSA-65).">
+<meta property="og:title" content="Kyanos"><meta property="og:description" content="Independent Proof-of-Work Layer 1. Permissionless mining, EVM smart contracts, post-quantum keys."><meta property="og:image" content="brand/emblem-1024.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="stylesheet" href="css/site.css">
+<script type="module">import './js/ui.js';</script>
+</head>
+<body>
+<div id="site-header"></div>
+<main>
+  <section class="hero wrap">
+    <div style="position:relative">
+      <div class="hero-copy">
+        <h1>Proof of Work,<br> built for the quantum age.</h1>
+        <p class="lede">An independent Layer 1. Anyone can mine it, every contract speaks EVM, and every account signs with post-quantum keys.</p>
+        <div class="btn-row"><a class="btn btn-primary" href="mine.html">Start mining</a><a class="btn btn-outline" href="#how">How it works</a></div>
+      </div>
+      <div class="hero-art art" data-art="hero" role="img" aria-label="Engraving of an anvil on a stump with a river of lines flowing into it and blue sparks rising"></div>
+    </div>
+  </section>
+
+  <div class="ticker" aria-label="Latest blocks"><div class="ticker-track" id="ticker"><div class="tick"><span class="muted">Reading the chain…</span></div></div></div>
+
+  <section class="block wrap">
+    <h2 class="section-title">Work, contracts, keys.</h2>
+    <p class="section-sub">Three things a Layer 1 should get right, built together on one chain: security anyone can add to, programs everyone already knows how to write, and accounts that stay safe after quantum computers arrive.</p>
+    <div class="rows">
+      <div class="row"><h3>Hashing<br><span class="dim">becomes</span> security.</h3>
+        <div><div class="label">Permissionless Proof of Work</div><p>Keccak-256 Proof of Work with per-block difficulty retargeting. No stake, no allow-list, no registration: point a CPU at any node and the heaviest chain wins.</p></div>
+        <a class="link act" href="mine.html">Start mining</a></div>
+      <div class="row"><h3>Contracts<br><span class="dim">become</span> portable.</h3>
+        <div><div class="label">EVM smart contracts</div><p>20-byte addresses, wei units and eth_ JSON-RPC are live today; the EVM execution layer is the next milestone, so Solidity, Hardhat and Foundry carry over. Only the signature scheme under the account changes.</p></div>
+        <a class="link act" href="docs.html#evm">Read the design</a></div>
+      <div class="row"><h3>Keys<br><span class="dim">become</span> quantum-proof.</h3>
+        <div><div class="label">ML-DSA-65 accounts (FIPS 204)</div><p>Every transaction is signed with ML-DSA-65, the lattice signature NIST standardised in 2024. ECDSA transactions are rejected by consensus, so there is no weak path left to attack.</p></div>
+        <a class="link act" href="wallet.html">Create a wallet</a></div>
+    </div>
+  </section>
+
+  <section class="block wrap">
+    <h2 class="section-title" id="const-title">Every block, one proof.</h2>
+    <p class="section-sub" id="const-sub">Each point is a recent block: its height runs left to right, its size is the work behind it. The blue spark is the tip of the chain.</p>
+    <svg class="constellation" id="constellation" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid meet" aria-label="Recent blocks drawn as a constellation"></svg>
+  </section>
+
+  <section class="block wrap" id="how">
+    <div class="split">
+      <div>
+        <h2 class="section-title">A nonce goes in,<br>a block comes out.</h2>
+        <div class="steps" style="margin-top:36px">
+          <div class="step"><h4>Mine</h4><p>Your miner takes a job from any node and searches nonces until keccak-256 of the header falls under the target.</p></div>
+          <div class="step"><h4>Seal</h4><p>The node checks the work, the parent, the timestamp, the difficulty and every ML-DSA-65 signature inside, then extends the chain.</p></div>
+          <div class="step"><h4>Settle</h4><p>The block reward and half the fees land on your address. The other half of every fee is burned for good.</p></div>
+        </div>
+      </div>
+      <div class="art" data-art="chain" role="img" aria-label="Engraving of four blocks joined by a chain over a ribbon of lines"></div>
+    </div>
+  </section>
+
+  <section class="block wrap">
+    <h2 class="section-title">What a post-quantum<br>Proof of Work unlocks.</h2>
+    <p class="section-sub">Bitcoin's security model, Ethereum's programming model and a signature scheme built for the next thirty years, in one place.</p>
+    <div class="grid-cards">
+      <div class="card-inset pad span-7">
+        <h3>Keys that outlive Shor</h3>
+        <p>Elliptic-curve keys fall to a large enough quantum computer. Kyanos accounts are ML-DSA-65 from genesis: a 1,952-byte public key, a 3,309-byte signature, security resting on module lattices.</p>
+        <div class="art" data-art="lattice" style="max-width:340px;margin:24px auto 0"></div>
+        <div class="chips"><span><span class="dim">SIG /</span> ML-DSA-65</span><span><span class="dim">HASH /</span> keccak-256</span><span><span class="dim">ADDR /</span> 20 bytes</span><span><span class="dim">TX /</span> type 0x4b</span></div>
+      </div>
+      <div class="card-inset pad span-5" style="display:flex;flex-direction:column">
+        <h3>Mining nobody gates</h3>
+        <p>No pool contract, no validator set, no token to lock. Run the CLI miner on a server or press start in a browser tab: the first valid nonce wins the block.</p>
+        <div class="art" data-art="emblem-plate" style="max-width:360px;margin:auto auto 0;padding-top:24px"></div>
+      </div>
+      <div class="card-inset pad span-5">
+        <h3>Solidity as you know it</h3>
+        <p>Familiar 0x addresses and eth_ JSON-RPC are already live. The EVM execution layer is the next milestone: contracts will deploy unchanged, wallets swap ECDSA for ML-DSA-65 underneath.</p>
+        <div class="art" data-art="column" style="max-width:280px;margin:24px auto 0"></div>
+      </div>
+      <div class="card-inset pad span-7">
+        <h3>A fixed, halving supply</h3>
+        <p>2 KYN per block, halving every 2,100,000 blocks, 8,400,000 KYN ever. No premine and no allocation: every coin in circulation was mined. Half of every fee is burned.</p>
+        <div class="chips"><span><span class="dim">REWARD /</span> 2 KYN</span><span><span class="dim">HALVING /</span> 2.1M blocks</span><span><span class="dim">MAX /</span> 8.4M KYN</span><span><span class="dim">BURN /</span> 50 % of fees</span></div>
+      </div>
+      <div class="card-inset pad span-12">
+        <h3>Mine from a browser tab</h3>
+        <p>The same consensus code runs in the node and in this page. Open the miner, choose your threads, and watch your blocks appear in the explorer.</p>
+        <div style="margin-top:20px"><a class="btn btn-spark sm" href="mine.html">Open the miner</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block wrap">
+    <div class="card-inset" style="padding:36px 40px">
+      <h2 class="heading" style="font-size:2.2rem;margin:0">What's live</h2>
+      <div class="muted" style="font-size:13px;margin-top:6px" id="live-src">Reading the chain…</div>
+      <div class="stats">
+        <div class="stat"><div><h4>Block height</h4><small>latest sealed block</small></div><div class="num" id="s-height">—</div></div>
+        <div class="stat"><div><h4>Block time</h4><small>mean over the last 30 blocks</small></div><div class="num" id="s-time">—</div></div>
+        <div class="stat"><div><h4>Difficulty</h4><small>expected hashes per block</small></div><div class="num" id="s-diff">—</div></div>
+        <div class="stat"><div><h4>Hashrate</h4><small>estimate from difficulty / block time</small></div><div class="num" id="s-rate">—</div></div>
+        <div class="stat"><div><h4>Mined</h4><small>KYN issued so far</small></div><div class="num" id="s-issued">—</div></div>
+        <div class="stat"><div><h4>Burned</h4><small>KYN removed by fees</small></div><div class="num" id="s-burn">—</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block wrap">
+    <h2 class="section-title">Or run the node yourself.</h2>
+    <p class="section-sub">One process holds the chain, serves JSON-RPC, hands out mining jobs and syncs with its peers by heaviest chain. No dependencies beyond Node.js.</p>
+    <div class="three">
+      <div><h4>Start a node</h4><p>Clone the repository and run <code>node node/server.js</code>. It creates the genesis block, opens JSON-RPC on port 8545 and serves this site.</p></div>
+      <div><h4>Peer it</h4><p>Pass <code>--peers</code> with other nodes' URLs. New blocks and transactions are relayed; the heaviest valid chain is adopted.</p></div>
+      <div><h4>Mine it</h4><p>Run <code>node node/miner.js --address 0x…</code> on every core you have. Rewards go to your ML-DSA-65 account.</p></div>
+    </div>
+    <div class="split" style="align-items:start">
+      <div><h3 class="heading" style="font-size:1.9rem;margin:0 0 12px">Networks</h3>
+        <table class="table"><thead><tr><th>Network</th><th>Chain id</th><th>Status</th></tr></thead><tbody>
+          <tr><td class="h">devnet</td><td class="mono">7740</td><td>live in every browser and node</td></tr>
+          <tr><td class="h">testnet</td><td class="mono">7741</td><td>public nodes being prepared</td></tr>
+          <tr><td class="h">mainnet</td><td class="mono">7742</td><td>reserved · genesis to be announced</td></tr>
+        </tbody></table>
+        <p class="muted" style="font-size:13px;margin-top:12px">Chain ids are fixed in the genesis of each network; protocol changes ship as named forks with a block number.</p>
+        <div style="margin-top:20px"><a class="btn btn-primary sm" href="network.html">Network details</a></div>
+      </div>
+      <pre class="code"><span class="c"># run a node and mine to your address</span>
+git clone https://github.com/M98product/poulet kyanos && cd kyanos
+node node/server.js --network devnet --port 8545
+
+<span class="c"># in another shell</span>
+node node/miner.js --rpc http://127.0.0.1:8545/rpc \
+  --address 0xYOUR_KYANOS_ADDRESS --threads 4
+
+<span class="c"># ask the chain</span>
+curl -s -X POST localhost:8545/rpc -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"eth_blockNumber"}'</pre>
+    </div>
+  </section>
+</main>
+<div id="site-footer"></div>
+
+<script type="module">
+import { mountChrome, short, ago, fmtDiff, fmtHash, fmtKyn, fmtNum, cubeSvg, esc } from './js/ui.js';
+import { getClient } from './js/client.js';
+mountChrome();
+const client = await getClient();
+document.getElementById('live-src').textContent = client.mode === 'remote' ? `Source: ${client.label} · kyn_info, refreshed every 10 s` : 'Source: the Kyanos devnet running in this browser · mine a block to move these numbers';
+
+function drawConstellation(blocks) {
+  const svg = document.getElementById('constellation');
+  const bs = blocks.slice().reverse();
+  if (bs.length < 2) {
+    svg.innerHTML = `<text x="600" y="210" text-anchor="middle" fill="currentColor" style="font-family:var(--font-heading);font-size:22px">Only genesis so far — <a href="mine.html"><tspan fill="var(--spark)" text-decoration="underline">mine the first block</tspan></a></text>`;
+    return;
+  }
+  const maxD = Math.max(...bs.map((b) => Number(b.difficulty)));
+  const pts = bs.map((b, i) => {
+    const seed = parseInt(b.hash.slice(10, 18), 16);
+    return { b, x: 60 + (i / (bs.length - 1)) * 1080, y: 60 + (seed % 300), r: 1.6 + 4 * Math.sqrt(Number(b.difficulty) / maxD) };
+  });
+  let s = '';
+  for (let i = 1; i < pts.length; i++) if (i % 3 !== 0) s += `<line x1="${pts[i - 1].x}" y1="${pts[i - 1].y}" x2="${pts[i].x}" y2="${pts[i].y}" stroke="currentColor" stroke-width=".6" opacity=".35"/>`;
+  pts.forEach((p, i) => {
+    const last = i === pts.length - 1;
+    s += last ? `<g class="spark" transform="translate(${p.x} ${p.y})" stroke="var(--spark)" stroke-width="2.4" stroke-linecap="round">${[-60, -28, 0, 28, 60].map((a) => `<line x1="4" y1="0" x2="${a ? 11 : 13}" y2="0" transform="rotate(${a})"/>`).join('')}</g>`
+      : `<a href="explorer.html#/block/${p.b.number}"><circle cx="${p.x}" cy="${p.y}" r="${p.r.toFixed(1)}" fill="currentColor"><title>Block ${p.b.number} · ${short(p.b.hash)}</title></circle></a>`;
+  });
+  svg.innerHTML = s;
+  document.getElementById('const-title').textContent = `${fmtNum(bs[bs.length - 1].number)} blocks, one proof each.`;
+}
+
+async function refresh() {
+  try {
+    const [info, blocks] = await Promise.all([client.info(), client.latestBlocks(40)]);
+    document.getElementById('s-height').textContent = fmtNum(info.height);
+    document.getElementById('s-time').textContent = info.avgBlockTime ? info.avgBlockTime.toFixed(1) + 's' : '—';
+    document.getElementById('s-diff').textContent = fmtDiff(info.difficulty);
+    document.getElementById('s-rate').textContent = info.avgBlockTime ? fmtHash(info.hashrate) : '—';
+    document.getElementById('s-issued').textContent = fmtKyn(info.issued, 0);
+    document.getElementById('s-burn').textContent = fmtKyn(info.burned, 2);
+    const items = blocks.slice(0, 18).map((b) => `<a class="tick" href="explorer.html#/block/${b.number}">${cubeSvg}<span><b>#${fmtNum(b.number)}</b><small>${short(b.hash, 8, 4)} <em>${b.transactions.length} tx</em> · ${b.number === 0 ? 'genesis' : ago(b.timestamp)}</small></span></a>`).join('');
+    document.getElementById('ticker').innerHTML = items + items;
+    drawConstellation(blocks);
+  } catch (e) { document.getElementById('live-src').textContent = 'Chain unreachable: ' + esc(e.message); }
+}
+refresh(); setInterval(refresh, 10000);
+</script>
+</body>
+</html>

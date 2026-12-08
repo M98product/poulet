@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wallet · Kyanos</title>
+<meta name="description" content="A post-quantum Kyanos wallet in your browser: ML-DSA-65 keys, signed KyanosPQTxV1 transfers.">
+<link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="stylesheet" href="css/site.css">
+<script type="module">import './js/ui.js';</script>
+</head>
+<body>
+<div id="site-header"></div>
+<main class="wrap">
+  <div class="page-head">
+    <h1>A wallet that quantum<br>computers can't open.</h1>
+    <p class="section-sub">Keys are generated in this browser with ML-DSA-65 (FIPS 204) and never leave it. Every transfer is a KyanosPQTxV1 signed with your lattice key and checked by every node.</p>
+    <div style="margin-top:18px" id="mode"></div>
+  </div>
+
+  <!-- no wallet -->
+  <div id="v-empty" class="hidden" style="margin-top:32px">
+    <div class="grid-cards" style="margin-top:0">
+      <div class="card-inset pad span-6">
+        <h3>Create a new account</h3>
+        <p>Generates a 32-byte seed, derives an ML-DSA-65 key pair (1,952-byte public key) and the 20-byte address <code>keccak256(pubkey)[12:]</code>.</p>
+        <div style="margin-top:22px"><button class="btn btn-spark" id="create">Create account</button></div>
+      </div>
+      <div class="card-inset pad span-6">
+        <h3>Restore from seed</h3>
+        <p>Paste the 32-byte hex seed you exported earlier.</p>
+        <div class="field" style="margin-top:16px"><input class="input" id="seed-in" placeholder="0x…64 hex characters" spellcheck="false" autocomplete="off"></div>
+        <button class="btn btn-outline" id="restore">Restore</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- wallet -->
+  <div id="v-wallet" class="hidden">
+    <div class="split" style="align-items:start;margin-top:32px">
+      <div class="card-inset pad">
+        <div class="muted" style="font-size:13px">Your Kyanos address</div>
+        <div class="mono copy" id="w-addr" style="font-size:15px;margin-top:6px;word-break:break-all"></div>
+        <div style="margin-top:28px" class="muted">Balance</div>
+        <div class="big-num" style="margin-top:6px"><span id="w-bal">—</span> <span style="font-size:1.4rem" class="muted">KYN</span></div>
+        <div class="muted" style="font-size:13px;margin-top:8px" id="w-meta"></div>
+        <div class="btn-row" style="margin-top:24px">
+          <a class="btn btn-primary sm" href="mine.html">Mine to this address</a>
+          <a class="btn btn-outline sm" id="w-explore" href="#">View in explorer</a>
+        </div>
+        <details style="margin-top:28px;font-size:14px">
+          <summary style="cursor:pointer">Keys &amp; backup</summary>
+          <div class="kv" style="margin-top:14px">
+            <div>Scheme</div><div>ML-DSA-65 · NIST FIPS 204 · security category 3</div>
+            <div>Public key</div><div class="mono copy" id="w-pub" style="font-size:12px"></div>
+            <div>Seed</div><div><button class="btn btn-outline sm" id="show-seed">Reveal seed</button> <span class="mono copy hidden" id="w-seed" style="font-size:12px"></span></div>
+          </div>
+          <p class="notice" style="margin-top:14px">The seed is stored in this browser only. Anyone holding it controls the account; clearing site data without a backup loses it.</p>
+          <button class="btn btn-outline sm" id="forget" style="margin-top:8px">Remove from this browser</button>
+        </details>
+      </div>
+      <div class="card-inset pad">
+        <h3 class="heading" style="font-size:1.7rem;margin:0 0 18px">Send KYN</h3>
+        <div class="field"><label for="to">Recipient</label><input class="input" id="to" placeholder="0x…" spellcheck="false" autocomplete="off"></div>
+        <div class="field"><label for="amt">Amount (KYN)</label><input class="input" id="amt" placeholder="0.0" inputmode="decimal"></div>
+        <div class="field"><label for="fee">Fee (KYN) · half goes to the miner, half is burned</label><input class="input" id="fee" value="0.001" inputmode="decimal"></div>
+        <button class="btn btn-spark" id="send">Sign &amp; send</button>
+        <div id="send-out" style="margin-top:16px;font-size:14px"></div>
+      </div>
+    </div>
+    <section style="margin-top:56px">
+      <h3 class="heading" style="font-size:1.9rem;margin:0 0 14px">Transactions</h3>
+      <table class="table"><thead><tr><th>Hash</th><th>Direction</th><th>Amount</th><th>Status</th></tr></thead><tbody id="w-txs"><tr><td colspan="4" class="muted">No transactions yet.</td></tr></tbody></table>
+    </section>
+  </div>
+</main>
+<div id="site-footer"></div>
+<script type="module">
+import { mountChrome, short, fmtKyn, fmtNum, modeBadge, esc, toast, ago } from './js/ui.js';
+import { getClient } from './js/client.js';
+import { loadWallet, createWallet, importWallet, forgetWallet } from './js/wallet-store.js';
+import { signTx, parseUnits, isAddress } from './js/chain/core.js';
+mountChrome();
+const $ = (id) => document.getElementById(id);
+const client = await getClient();
+$('mode').innerHTML = modeBadge(client);
+let key = loadWallet();
+function render() {
+  $('v-empty').classList.toggle('hidden', !!key); $('v-wallet').classList.toggle('hidden', !key);
+  if (!key) return;
+  $('w-addr').textContent = key.address; $('w-addr').dataset.copy = key.address;
+  $('w-pub').textContent = short(key.publicKey, 18, 12) + ` (${(key.publicKey.length - 2) / 2} bytes)`; $('w-pub').dataset.copy = key.publicKey;
+  $('w-seed').textContent = key.seed; $('w-seed').dataset.copy = key.seed;
+  $('w-explore').href = 'explorer.html#/address/' + key.address;
+  refresh();
+}
+async function refresh() {
+  if (!key) return;
+  try {
+    const a = await client.getAccount(key.address);
+    $('w-bal').textContent = fmtKyn(a.balance, 6);
+    $('w-meta').textContent = `nonce ${a.nonce} · ${a.blocksMined} block${a.blocksMined === 1 ? '' : 's'} mined`;
+    const txs = a.transactions.filter(Boolean);
+    $('w-txs').innerHTML = txs.length ? txs.map((t) => {
+      const out = t.from === key.address;
+      return `<tr><td class="mono"><a href="explorer.html#/tx/${t.hash}">${short(t.hash, 10, 6)}</a></td><td>${out ? 'to ' : 'from '}<a class="mono" href="explorer.html#/address/${out ? t.to : t.from}">${short(out ? t.to : t.from, 8, 4)}</a></td><td class="h ${out ? '' : 'up'}">${out ? '−' : '+'}${fmtKyn(t.value)}</td><td class="muted">${t.status === 'pending' ? 'pending' : 'block #' + fmtNum(t.blockNumber) + ' · ' + ago(t.timestamp)}</td></tr>`;
+    }).join('') : '<tr><td colspan="4" class="muted">No transactions yet. Mine a block or ask a friend for KYN.</td></tr>';
+  } catch (e) { $('w-meta').textContent = 'Could not read the chain: ' + e.message; }
+}
+$('create').onclick = () => { key = createWallet(); toast('Account created'); render(); };
+$('restore').onclick = () => { try { key = importWallet($('seed-in').value); toast('Account restored'); render(); } catch (e) { toast(e.message); } };
+$('show-seed').onclick = () => { $('w-seed').classList.toggle('hidden'); };
+$('forget').onclick = () => { if (confirm('Remove this account from the browser? Make sure you saved the seed.')) { forgetWallet(); key = null; render(); } };
+$('send').onclick = async () => {
+  const out = $('send-out'); out.innerHTML = '';
+  try {
+    const to = $('to').value.trim().toLowerCase();
+    if (!isAddress(to)) throw new Error('recipient must be a 0x address (40 hex characters)');
+    const value = parseUnits($('amt').value || '0'), fee = parseUnits($('fee').value || '0');
+    if (value <= 0n) throw new Error('enter an amount');
+    const a = await client.getAccount(key.address);
+    $('send').disabled = true; $('send').textContent = 'Signing…';
+    const t0 = performance.now();
+    const tx = signTx({ chainId: client.chainId, nonce: a.pendingNonce ?? a.nonce, to, value, fee }, key);
+    const ms = Math.round(performance.now() - t0);
+    const hash = await client.sendTx(tx);
+    out.innerHTML = `<div class="notice">Signed with ML-DSA-65 in ${ms} ms (${(tx.sig.length - 2) / 2}-byte signature) and sent.<br>Tx <a class="link mono" href="explorer.html#/tx/${hash}">${short(hash, 12, 6)}</a> waits in the mempool for the next block${client.mode === 'local' ? ' — <a class="link" href="mine.html">mine it</a>' : ''}.</div>`;
+    $('amt').value = ''; refresh();
+  } catch (e) { out.innerHTML = `<div class="notice" style="border-color:var(--down)">${esc(e.message)}</div>`; }
+  finally { $('send').disabled = false; $('send').textContent = 'Sign & send'; }
+};
+render(); setInterval(refresh, 8000);
+</script>
+</body>
+</html>
