@@ -23,6 +23,7 @@ export function mountChrome() {
       <a class="brand" href="index.html" aria-label="${CONFIG.name} home"><img src="brand/emblem-256.png" alt=""><span>${CONFIG.name.toLowerCase()}</span></a>
       <nav class="nav" aria-label="Site">${NAV.map(([l, u]) => `<a href="${u}" class="${u === here ? 'active' : ''}">${l}</a>`).join('')}</nav>
       <div class="header-actions">
+        ${caBox('nav')}
         <button class="icon-btn" id="theme-btn" aria-label="Toggle theme"></button>
         <button class="icon-btn menu-btn" id="menu-btn" aria-label="Menu">${menu}</button>
         <a class="btn btn-spark sm" href="mine.html">Start mining</a>
@@ -40,12 +41,40 @@ export function mountChrome() {
       <img src="brand/emblem-256.png" alt="${CONFIG.name} emblem">
       <div><div class="name">${CONFIG.name.toLowerCase()}</div>
         <div class="muted" style="font-size:14px;margin-top:6px">Independent Proof-of-Work Layer 1. Permissionless mining, EVM smart contracts, post-quantum keys.</div>
-        <div class="mono muted" style="font-size:12px;margin-top:10px">${CONFIG.contract ? 'CA ' + CONFIG.contract : 'chain 7740 devnet · 7741 testnet · 7742 mainnet (reserved)'}</div></div>
+        <div style="margin-top:14px">${caBox()}</div></div>
       <div class="footer-links"><a href="network.html">Network</a><a href="docs.html">Docs</a><a href="mine.html">Mine</a><a href="explorer.html">Explorer</a><a href="wallet.html">Wallet</a><a href="${CONFIG.links.github}" target="_blank" rel="noopener">GitHub</a></div>
     </div><p class="disclaimer">A mineable Layer 1 under active development. Nothing on this site is an offer or financial advice.</p></footer>`;
   }
   initMotion();
   loadArt();
+  loadCA();
+}
+
+// ---- contract address (edit ca.json on GitHub to set it) ----
+const copyIcon = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+const okIcon = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+export function caBox(extra = '') {
+  return `<div class="ca-box ${extra}" data-ca><span class="ca-label">CA</span><span class="ca-value">loading…</span><button class="ca-copy" type="button" aria-label="Copy contract address" disabled>${copyIcon}<span>Copy</span></button></div>`;
+}
+let caValue = null;
+export async function loadCA() {
+  if (caValue === null) {
+    try { const r = await fetch('ca.json?t=' + Date.now(), { cache: 'no-store' }); caValue = String((await r.json()).ca || '').trim(); }
+    catch { caValue = String(CONFIG.contract || '').trim(); }
+  }
+  for (const box of document.querySelectorAll('[data-ca]')) {
+    const v = box.querySelector('.ca-value'), b = box.querySelector('.ca-copy');
+    if (caValue) {
+      v.textContent = box.classList.contains('nav') && caValue.length > 16 ? caValue.slice(0, 6) + '…' + caValue.slice(-4) : caValue;
+      v.title = caValue; b.disabled = false; box.classList.add('live');
+      b.onclick = async () => {
+        try { await navigator.clipboard.writeText(caValue); }
+        catch { const t = document.createElement('textarea'); t.value = caValue; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+        b.innerHTML = okIcon + '<span>Copied</span>'; box.classList.add('copied'); toast('Contract address copied');
+        setTimeout(() => { b.innerHTML = copyIcon + '<span>Copy</span>'; box.classList.remove('copied'); }, 1600);
+      };
+    } else { v.textContent = box.classList.contains('nav') ? 'Soon' : 'Coming soon'; box.classList.add('soon'); }
+  }
 }
 
 export async function loadArt() {

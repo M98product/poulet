@@ -14,6 +14,18 @@ This repository holds both the website and a working chain:
 | `node/miner.js` | Multi-threaded CLI miner |
 | `index.html`, `network.html`, `mine.html`, `wallet.html`, `explorer.html`, `docs.html` | Website. Connects to a node if one is configured, otherwise runs a real devnet inside the visitor's browser |
 
+## ✏️ Set the contract address (CA)
+
+Open **[`ca.json`](ca.json)** on GitHub → click the ✏️ pencil → paste the address between the quotes → **Commit changes**:
+
+```json
+{
+  "ca": "PASTE_YOUR_CONTRACT_ADDRESS_HERE"
+}
+```
+
+Vercel redeploys by itself in about a minute. The address then shows on the home page (under the buttons) and in the footer of every page, with a one-click **Copy** button. Leave it empty (`""`) and the site shows *Coming soon*.
+
 ## Quick start
 
 ```bash
