@@ -9,6 +9,7 @@ This repository holds both the website and a working chain:
 | Part | What it does |
 |---|---|
 | `js/chain/core.js` | Consensus code shared by node and browser: keccak-256 Proof of Work, per-block difficulty retargeting, ML-DSA-65 (FIPS 204) signed transactions, balances, fee burn, heaviest-chain fork choice |
+| `api/rpc.js` | Public node as a Vercel function: chain stored in Upstash Redis, atomic block append, mining jobs, mempool |
 | `node/server.js` | Full node: JSON-RPC (`eth_`, `net_`, `web3_`, `kyn_`), mining jobs for any miner, persistence, peer sync, also serves the website |
 | `node/miner.js` | Multi-threaded CLI miner |
 | `index.html`, `network.html`, `mine.html`, `wallet.html`, `explorer.html`, `docs.html` | Website. Connects to a node if one is configured, otherwise runs a real devnet inside the visitor's browser |
@@ -26,7 +27,7 @@ Create an address in the site's **Wallet** page (ML-DSA-65 keys are generated in
 
 ## Deploy
 
-- **Website only (Vercel):** import this repo in Vercel, framework "Other", no build command, output directory `/`. Without a node configured, every visitor gets a working in-browser devnet.
+- **Vercel (site + shared public chain):** import this repo in Vercel (framework "Other", no build command). Then in the project: **Storage → Create / Connect → Upstash for Redis** and redeploy. Vercel injects `KV_REST_API_URL` / `KV_REST_API_TOKEN`; `api/rpc.js` becomes the public Kyanos testnet node (chain 7741) and every visitor mines, sends and explores the same chain. Check it at `/api/rpc` (GET returns height and tip). Without Redis connected, the site falls back to an in-browser devnet per visitor.
 - **Public node (VPS):** `docker build -t kyanos-node . && docker run -d -p 8545:8545 -v kyanos:/app/data kyanos-node`, put it behind HTTPS, then add the URL to `rpc` in `js/config.js`. From then on the website, miners and wallets all use the shared chain.
 - **Several nodes:** start each with `--peers https://other-node/rpc`.
 

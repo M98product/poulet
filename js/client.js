@@ -69,8 +69,10 @@ let clientPromise = null;
 export function getClient() {
   if (clientPromise) return clientPromise;
   clientPromise = (async () => {
-    const candidates = [getCustomRpc(), ...(CONFIG.rpc || [])].filter(Boolean);
-    if (location.protocol.startsWith('http') && !/vercel\.app$|github\.io$/.test(location.hostname)) candidates.push(location.origin + '/rpc');
+    const candidates = [getCustomRpc()].filter(Boolean);
+    if (location.protocol.startsWith('http')) candidates.push(location.origin + '/api/rpc');   // Vercel public node
+    candidates.push(...(CONFIG.rpc || []));
+    if (location.protocol.startsWith('http')) candidates.push(location.origin + '/rpc');       // site served by node/server.js
     for (const url of [...new Set(candidates)]) {
       const c = new RemoteClient(url);
       try { const i = await c.call('kyn_info', [], 3500); if (i && i.chainId) { c.chainId = i.chainId; return c; } } catch {}

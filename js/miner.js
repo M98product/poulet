@@ -9,7 +9,7 @@ export class Miner extends EventTarget {
       w.onmessage = (e) => this.onMsg(e.data); return w;
     });
     this.rateTimer = setInterval(() => { this.rate = this.counts / 2; this.counts = 0; this.emit('rate', this.rate); }, 2000);
-    this.pollTimer = setInterval(() => this.refresh(), 4000);
+    this.pollTimer = setInterval(() => this.refresh(), 2500);
     await this.refresh(true);
   }
   stop() { this.running = false; for (const w of this.workers) w.terminate(); this.workers = []; clearInterval(this.rateTimer); clearInterval(this.pollTimer); this.job = null; this.emit('state', false); }

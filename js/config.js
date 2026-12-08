@@ -1,6 +1,6 @@
-// Site configuration. Point `rpc` at your public Kyanos node(s) once one is running
-// (see README → "Run a node"). If no node answers, the site runs a real Kyanos
-// devnet inside the visitor's browser, so every page stays functional.
+// Site configuration. The site first uses its own public node at /api/rpc
+// (Vercel function + Upstash Redis, chain 7741 testnet), then any URL in `rpc`.
+// If no node answers, it falls back to a Kyanos devnet inside the visitor's browser.
 export const CONFIG = {
   name: 'Kyanos',
   symbol: 'KYN',

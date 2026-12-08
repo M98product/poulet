@@ -136,7 +136,7 @@ const server = http.createServer(async (req, res) => {
   res.setHeader('access-control-allow-methods', 'POST, GET, OPTIONS');
   if (req.method === 'OPTIONS') return res.end();
   const url = new URL(req.url, 'http://x');
-  if (req.method === 'POST' && (url.pathname === '/' || url.pathname === '/rpc')) {
+  if (req.method === 'POST' && (url.pathname === '/' || url.pathname === '/rpc' || url.pathname === '/api/rpc')) {
     let body = ''; for await (const c of req) { body += c; if (body.length > 4_000_000) return res.writeHead(413).end(); }
     let parsed; try { parsed = JSON.parse(body); } catch { res.writeHead(400, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'parse error' } })); }
     const out = await handleRpc(parsed);

@@ -35,7 +35,7 @@ if (!isMainThread) {
       }
     } catch (e) { console.error('rpc error:', e.message); setTimeout(newJob, 3000); }
   }
-  setInterval(newJob, 4000);
+  setInterval(newJob, 2000);
   setInterval(() => { console.log(`⛏  ${(hashes / 10 / 1000).toFixed(1)} kH/s · job #${job?.number ?? '-'} diff ${job?.difficulty ?? '-'} · found ${found}`); hashes = 0; }, 10000);
   console.log(`Kyanos miner · ${THREADS} threads · ${RPC} · reward → ${ADDR}`); newJob();
 }

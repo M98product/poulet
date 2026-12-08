@@ -149,12 +149,12 @@ export class Chain {
   }
 
   // validate a tx against a state snapshot (Map) — returns error string or null
-  checkTx(tx, state) {
+  checkTx(tx, state, skipSig = false) {
     if (tx.chainId !== this.net.chainId) return 'wrong chain id';
     if (!isAddress(tx.to)) return 'bad recipient';
     let value, fee; try { value = BigInt(tx.value); fee = BigInt(tx.fee); } catch { return 'bad amounts'; }
     if (value < 0n || fee < 0n) return 'negative amount';
-    if (!verifyTxSignature(tx)) return 'invalid ML-DSA-65 signature';
+    if (!skipSig && !verifyTxSignature(tx)) return 'invalid ML-DSA-65 signature';
     const acc = state.get(tx.from) || { balance: 0n, nonce: 0 };
     if (tx.nonce !== acc.nonce) return `bad nonce (expected ${acc.nonce})`;
     if (acc.balance < value + fee) return 'insufficient balance';
@@ -185,10 +185,10 @@ export class Chain {
     return null;
   }
 
-  addBlock(raw, { quiet = false } = {}) {
+  addBlock(raw, { quiet = false, trusted = false } = {}) {
     const b = { chainId: raw.chainId, number: raw.number, parentHash: raw.parentHash, timestamp: raw.timestamp, miner: normAddr(raw.miner), txRoot: raw.txRoot, difficulty: String(raw.difficulty), nonce: Number(raw.nonce), hash: raw.hash, transactions: (raw.transactions || []).map(cleanTx) };
     if (this.byHash.has(b.hash)) return { ok: false, error: 'known block' };
-    const err = this.validateHeader(b, this.tip);
+    const err = trusted ? (b.parentHash !== this.tip.hash ? 'bad parent' : null) : this.validateHeader(b, this.tip);
     if (err) return { ok: false, error: err };
     const state = new Map();
     const proxy = new Map(); // state view with fallthrough
@@ -196,7 +196,7 @@ export class Chain {
     proxy.set = (k, v) => state.set(k, v);
     let fees = 0n;
     for (const tx of b.transactions) {
-      const e = this.checkTx(tx, proxy);
+      const e = this.checkTx(tx, proxy, trusted);
       if (e) return { ok: false, error: `tx ${tx.hash.slice(0, 10)}: ${e}` };
       this.applyTx(tx, proxy); fees += BigInt(tx.fee);
     }
@@ -216,8 +216,8 @@ export class Chain {
     }
     if (!this.addrTxs.has(b.miner)) this.addrTxs.set(b.miner, []);
     // drop mempool txs made stale by this block
-    const pool = [...this.mempool.values()].sort((x, y) => x.nonce - y.nonce); this.mempool.clear();
-    for (const t of pool) this.addTx(t, { quiet: true });
+    if (!trusted) { const pool = [...this.mempool.values()].sort((x, y) => x.nonce - y.nonce); this.mempool.clear(); for (const t of pool) this.addTx(t, { quiet: true }); }
+    else for (const tx of b.transactions) this.mempool.delete(tx.hash);
     if (!quiet) this.emit('block', b);
     return { ok: true, block: b };
   }
@@ -260,9 +260,9 @@ export class Chain {
 
   // stats
   stats(window = 30) {
-    const n = this.height; const from = Math.max(0, n - window);
+    const n = this.height; const from = Math.max(1, n - window); // genesis time is not a mining time
     const a = this.blocks[from], b = this.tip; const cnt = n - from;
-    const interval = cnt > 0 ? (b.timestamp - a.timestamp) / cnt : null;
+    const interval = cnt > 0 && a ? (b.timestamp - a.timestamp) / cnt : null;
     const hashrate = interval ? Number(BigInt(b.difficulty)) / Math.max(interval, 1) : 0;
     return {
       network: this.netName, chainId: this.net.chainId, height: n, tip: b.hash, difficulty: b.difficulty,

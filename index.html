@@ -120,8 +120,8 @@
     <div class="split" style="align-items:start">
       <div><h3 class="heading" style="font-size:1.9rem;margin:0 0 12px">Networks</h3>
         <table class="table"><thead><tr><th>Network</th><th>Chain id</th><th>Status</th></tr></thead><tbody>
-          <tr><td class="h">devnet</td><td class="mono">7740</td><td>live in every browser and node</td></tr>
-          <tr><td class="h">testnet</td><td class="mono">7741</td><td>public nodes being prepared</td></tr>
+          <tr><td class="h">devnet</td><td class="mono">7740</td><td>local: your own node or browser</td></tr>
+          <tr><td class="h">testnet</td><td class="mono">7741</td><td>live · public node behind this site</td></tr>
           <tr><td class="h">mainnet</td><td class="mono">7742</td><td>reserved · genesis to be announced</td></tr>
         </tbody></table>
         <p class="muted" style="font-size:13px;margin-top:12px">Chain ids are fixed in the genesis of each network; protocol changes ship as named forks with a block number.</p>
@@ -150,8 +150,11 @@ mountChrome();
 const client = await getClient();
 document.getElementById('live-src').textContent = client.mode === 'remote' ? `Source: ${client.label} · kyn_info, refreshed every 10 s` : 'Source: the Kyanos devnet running in this browser · mine a block to move these numbers';
 
+let constTip = null;
 function drawConstellation(blocks) {
   const svg = document.getElementById('constellation');
+  if (blocks[0] && blocks[0].hash === constTip) return; const first = constTip === null; constTip = blocks[0] && blocks[0].hash;
+  svg.classList.toggle('no-anim', !first);
   const bs = blocks.slice().reverse();
   if (bs.length < 2) {
     svg.innerHTML = `<text x="600" y="210" text-anchor="middle" fill="currentColor" style="font-family:var(--font-heading);font-size:22px">Only genesis so far — <a href="mine.html"><tspan fill="var(--spark)" text-decoration="underline">mine the first block</tspan></a></text>`;
@@ -163,14 +166,36 @@ function drawConstellation(blocks) {
     return { b, x: 60 + (i / (bs.length - 1)) * 1080, y: 60 + (seed % 300), r: 1.6 + 4 * Math.sqrt(Number(b.difficulty) / maxD) };
   });
   let s = '';
-  for (let i = 1; i < pts.length; i++) if (i % 3 !== 0) s += `<line x1="${pts[i - 1].x}" y1="${pts[i - 1].y}" x2="${pts[i].x}" y2="${pts[i].y}" stroke="currentColor" stroke-width=".6" opacity=".35"/>`;
+  for (let i = 1; i < pts.length; i++) if (i % 3 !== 0) s += `<line style="--d:${(i * 0.035).toFixed(2)}s" x1="${pts[i - 1].x}" y1="${pts[i - 1].y}" x2="${pts[i].x}" y2="${pts[i].y}" stroke="currentColor" stroke-width=".6" opacity=".35"/>`;
   pts.forEach((p, i) => {
     const last = i === pts.length - 1;
     s += last ? `<g class="spark" transform="translate(${p.x} ${p.y})" stroke="var(--spark)" stroke-width="2.4" stroke-linecap="round">${[-60, -28, 0, 28, 60].map((a) => `<line x1="4" y1="0" x2="${a ? 11 : 13}" y2="0" transform="rotate(${a})"/>`).join('')}</g>`
-      : `<a href="explorer.html#/block/${p.b.number}"><circle cx="${p.x}" cy="${p.y}" r="${p.r.toFixed(1)}" fill="currentColor"><title>Block ${p.b.number} · ${short(p.b.hash)}</title></circle></a>`;
+      : `<a href="explorer.html#/block/${p.b.number}"><circle style="--d:${(i * 0.035).toFixed(2)}s" cx="${p.x}" cy="${p.y}" r="${p.r.toFixed(1)}" fill="currentColor"><title>Block ${p.b.number} · ${short(p.b.hash)}</title></circle></a>`;
   });
   svg.innerHTML = s;
   document.getElementById('const-title').textContent = `${fmtNum(bs[bs.length - 1].number)} blocks, one proof each.`;
+}
+
+let lastHeight = null;
+function renderTicker(info, blocks) {
+  const stat = (k, v) => `<div class="tick stat-tick"><span><span class="k">${k}</span><b>${v}</b></span></div>`;
+  const stats = [
+    stat('Height', '#' + fmtNum(info.height)),
+    stat('Difficulty', fmtDiff(info.difficulty)),
+    stat('Hashrate', info.avgBlockTime ? fmtHash(info.hashrate) : '—'),
+    stat('Block reward', fmtKyn(info.reward, 2) + ' KYN'),
+    stat('Mined', fmtKyn(info.issued, 0) + ' KYN'),
+    stat('Mempool', info.mempool + ' tx'),
+  ];
+  const blk = blocks.slice(0, 14).map((b) => `<a class="tick${lastHeight !== null && b.number > lastHeight ? ' new' : ''}" href="explorer.html#/block/${b.number}">${cubeSvg}<span><span class="k">Block</span><b>#${fmtNum(b.number)}</b><small>${short(b.hash, 8, 4)} <em>${b.transactions.length} tx</em> · ${b.number === 0 ? 'genesis' : ago(b.timestamp)}</small></span></a>`);
+  if (info.height === 0) blk.push(`<a class="tick" href="mine.html"><span><span class="k">Next</span><b style="color:var(--spark)">Mine block #1 →</b></span></a>`);
+  // interleave stats and blocks, then repeat until the strip is wider than any screen
+  let items = []; const n = Math.max(stats.length, blk.length);
+  for (let i = 0; i < n; i++) { if (blk[i]) items.push(blk[i]); if (stats[i]) items.push(stats[i]); }
+  while (items.length < 16) items = items.concat(items);
+  const html = items.join('');
+  document.getElementById('ticker').innerHTML = html + html;
+  lastHeight = info.height;
 }
 
 async function refresh() {
@@ -182,8 +207,7 @@ async function refresh() {
     document.getElementById('s-rate').textContent = info.avgBlockTime ? fmtHash(info.hashrate) : '—';
     document.getElementById('s-issued').textContent = fmtKyn(info.issued, 0);
     document.getElementById('s-burn').textContent = fmtKyn(info.burned, 2);
-    const items = blocks.slice(0, 18).map((b) => `<a class="tick" href="explorer.html#/block/${b.number}">${cubeSvg}<span><b>#${fmtNum(b.number)}</b><small>${short(b.hash, 8, 4)} <em>${b.transactions.length} tx</em> · ${b.number === 0 ? 'genesis' : ago(b.timestamp)}</small></span></a>`).join('');
-    document.getElementById('ticker').innerHTML = items + items;
+    renderTicker(info, blocks);
     drawConstellation(blocks);
   } catch (e) { document.getElementById('live-src').textContent = 'Chain unreachable: ' + esc(e.message); }
 }

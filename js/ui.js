@@ -1,5 +1,7 @@
 import { CONFIG } from './config.js';
 import { formatUnits } from './chain/core.js';
+import { initMotion, prepareArt, scanReveal } from './motion.js';
+export { scanReveal };
 
 const NAV = [['Network', 'network.html'], ['Mine', 'mine.html'], ['Wallet', 'wallet.html'], ['Explorer', 'explorer.html'], ['Docs', 'docs.html']];
 const sun = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
@@ -42,13 +44,14 @@ export function mountChrome() {
       <div class="footer-links"><a href="network.html">Network</a><a href="docs.html">Docs</a><a href="mine.html">Mine</a><a href="explorer.html">Explorer</a><a href="wallet.html">Wallet</a><a href="${CONFIG.links.github}" target="_blank" rel="noopener">GitHub</a></div>
     </div><p class="disclaimer">A mineable Layer 1 under active development. Nothing on this site is an offer or financial advice.</p></footer>`;
   }
+  initMotion();
   loadArt();
 }
 
 export async function loadArt() {
   for (const el of document.querySelectorAll('[data-art]')) {
     if (el.dataset.loaded) continue; el.dataset.loaded = '1';
-    try { el.innerHTML = await (await fetch(`art/${el.dataset.art}.svg`)).text(); } catch {}
+    try { el.innerHTML = await (await fetch(`art/${el.dataset.art}.svg`)).text(); prepareArt(el); } catch {}
   }
 }
 
