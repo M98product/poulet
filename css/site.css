@@ -256,3 +256,8 @@ html { scrollbar-width: thin; scrollbar-color: var(--line) var(--background); }
 .art .spark-wait { opacity: 0; animation: none !important; }
 .art .spark-pop { animation: sparkpop .7s cubic-bezier(.2,1.6,.4,1) both, twinkle 2.6s ease-in-out .7s infinite, rise 5s ease-in-out .7s infinite !important; }
 @keyframes sparkpop { from { opacity: 0; scale: .2; } to { opacity: 1; scale: 1; } }
+
+.page-head.with-art { display: grid; gap: 24px; align-items: center; }
+@media (min-width: 900px) { .page-head.with-art { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 48px; } }
+.page-art { max-width: 520px; width: 100%; justify-self: center; }
+@media (max-width: 899px) { .page-art { max-width: 360px; } }

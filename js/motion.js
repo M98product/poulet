@@ -3,7 +3,7 @@
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const REVEAL = [
-  '.section-title', '.section-sub', '.constellation', '.page-head h1', '.page-head .section-sub', '.page-head > div',
+  '.section-title', '.section-sub', '.constellation', 
   '.row', '.step', '.three > div', '.grid-cards > *', '.stat', '.kv', '.table', 'pre.code',
   '.split > *', '.card-inset', '.notice', '.log', 'section .heading', '.chips',
 ];
@@ -46,7 +46,8 @@ export function prepareArt(el) {
   const svg = el.querySelector('svg'); if (!svg) return;
   el.dataset.prepared = '1';
   if (reduce) { el.classList.add('art-ready', 'drawn'); return; }
-  const slow = el.classList.contains('hero-art') ? 1.5 : 1;          // the hero takes its time
+  const onLoad = el.classList.contains('hero-art') || el.classList.contains('page-art');
+  const slow = el.classList.contains('hero-art') ? 0.85 : onLoad ? 0.7 : 0.8;          // the hero takes its time
   const shapes = [...svg.querySelectorAll('path, line, ellipse, rect, circle, polyline')].filter((s) => !s.closest('defs, pattern, .spark'));
   const stroked = shapes.filter((s) => s.getAttribute('stroke'));
   stroked.forEach((s, i) => {
@@ -77,7 +78,7 @@ function drawArt(el) {
     el.classList.add('drawn');
   };
   // two frames so the browser paints the empty state first; the hero waits for the title
-  requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(go, el.classList.contains('hero-art') ? 350 : 0)));
+  requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(go, el.classList.contains('hero-art') || el.classList.contains('page-art') ? 200 : 0)));
 }
 
 // numbers count up the first time they scroll into view (and when they first get a value)
