@@ -285,3 +285,21 @@ html { scrollbar-width: thin; scrollbar-color: var(--line) var(--background); }
 @media (max-width: 899px) { .header-actions .btn-spark { display: none; } .ca-box.nav .ca-value { max-width: 120px; } }
 .ca-box .ca-value { text-transform: none; letter-spacing: 0; }
 @media (max-width: 520px) { .brand span { display: none; } .header-actions { gap: 4px; } .ca-box.nav .ca-value { max-width: 104px; padding: 0 8px; } }
+
+/* ---------- loading curtain & page transitions ---------- */
+html { background: var(--background); }
+body::before, body::after { content: ''; position: fixed; pointer-events: none; opacity: 0; z-index: 1000; transition: opacity .45s ease, visibility 0s linear .45s; visibility: hidden; }
+body::before { inset: 0; background: var(--background) url('../brand/emblem-round-256.png') center / 84px 84px no-repeat; }
+body::after { left: 50%; top: 50%; width: 108px; height: 108px; margin: -54px 0 0 -54px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--spark) 18%, transparent); border-top-color: var(--spark); }
+html.pl body::before, html.leaving body::before { opacity: 1; visibility: visible; transition: opacity .25s ease; }
+html.pl-first body::after { opacity: 1; visibility: visible; transition: none; animation: spin .9s linear infinite; }
+html.pl-nav body::before { background-image: none; }
+html.leaving body::before { background-image: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+html.pl body::before { pointer-events: auto; }
+/* content glides in once the curtain lifts */
+main, .site-header { transition: opacity .5s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
+html.pl main, html.leaving main { opacity: 0; transform: translateY(10px); }
+/* theme switch cross-fade (no harsh flip) */
+html.theme-fade, html.theme-fade * { transition: background-color .4s ease, color .4s ease, border-color .4s ease, fill .4s ease !important; }
+@media (prefers-reduced-motion: reduce) { body::after { animation: none !important; } main { transition: none; transform: none !important; } }

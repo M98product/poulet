@@ -73,6 +73,7 @@ export function prepareArt(el) {
 function drawArt(el) {
   const svg = el.querySelector('svg'); if (!svg || el.classList.contains('drawn')) return;
   const go = () => {
+    if (document.documentElement.classList.contains('pl')) { setTimeout(go, 80); return; }   // wait for the curtain
     for (const s of svg.querySelectorAll('.draw')) s.style.strokeDashoffset = '0';
     for (const sp of svg.querySelectorAll('.spark-wait')) setTimeout(() => sp.classList.replace('spark-wait', 'spark-pop'), +sp.dataset.delay);
     el.classList.add('drawn');
@@ -114,7 +115,6 @@ function heroIntro() {
     const rest = h1.parentElement.querySelectorAll(':scope > p, :scope > .btn-row, :scope > div');
     rest.forEach((el, i) => { el.classList.add('fade-load'); el.style.setProperty('--d', `${0.35 + i * 0.12}s`); });
   }
-  requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('loaded')));
 }
 
 function scrollFx() {

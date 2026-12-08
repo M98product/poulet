@@ -1,6 +1,7 @@
 import { CONFIG } from './config.js';
 import { formatUnits } from './chain/core.js';
 import { initMotion, prepareArt, scanReveal } from './motion.js';
+import { revealPage } from './transitions.js';
 export { scanReveal };
 
 const NAV = [['Network', 'network.html'], ['Mine', 'mine.html'], ['Wallet', 'wallet.html'], ['Explorer', 'explorer.html'], ['Docs', 'docs.html']];
@@ -32,7 +33,7 @@ export function mountChrome() {
     const tb = document.getElementById('theme-btn');
     const paint = () => { tb.innerHTML = document.documentElement.classList.contains('dark') ? sun : moon; };
     paint();
-    tb.onclick = () => { const d = !document.documentElement.classList.contains('dark'); document.documentElement.classList.toggle('dark', d); try { localStorage.setItem('kyanos.theme', d ? 'dark' : 'light'); } catch {} paint(); };
+    tb.onclick = () => { const d = !document.documentElement.classList.contains('dark'); const root = document.documentElement; root.classList.add('theme-fade'); root.classList.toggle('dark', d); setTimeout(() => root.classList.remove('theme-fade'), 450); try { localStorage.setItem('kyanos.theme', d ? 'dark' : 'light'); } catch {} paint(); };
     document.getElementById('menu-btn').onclick = () => document.getElementById('mobile-nav').classList.toggle('open');
   }
   const f = document.getElementById('site-footer');
@@ -48,6 +49,7 @@ export function mountChrome() {
   initMotion();
   loadArt();
   loadCA();
+  revealPage();
 }
 
 // ---- contract address (edit ca.json on GitHub to set it) ----
