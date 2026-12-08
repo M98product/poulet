@@ -37,7 +37,7 @@ function getWork(miner) {
   const tpl = chain.buildTemplate(miner);
   jobs.set(tpl.seal, { tpl, at: Date.now() });
   for (const [k, v] of jobs) if (Date.now() - v.at > 120_000 || v.tpl.header.number <= chain.height) jobs.delete(k);
-  return { job: tpl.seal, number: tpl.header.number, difficulty: tpl.header.difficulty, parentHash: tpl.header.parentHash, timestamp: tpl.header.timestamp, txs: tpl.transactions.length };
+  return { job: tpl.seal, seal: tpl.seal, number: tpl.header.number, difficulty: tpl.header.difficulty, parentHash: tpl.header.parentHash, timestamp: tpl.header.timestamp, txs: tpl.transactions.length };
 }
 const shares = new Map(); // miner -> { submitted, accepted, lastAt }
 function submitWork(job, nonce) {

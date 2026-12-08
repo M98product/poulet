@@ -4,7 +4,7 @@
 // a warm copy of the chain in memory and only fetches the new blocks.
 // Blocks are appended with an atomic compare-and-append, so two miners racing on
 // the same height can never both win.
-import { Chain, PARAMS, isAddress, normAddr } from '../js/chain/core.js';
+import { Chain, PARAMS, isAddress, normAddr, sealHash, hex, txRootOf, nextDifficulty } from '../js/chain/core.js';
 
 const NETWORK = process.env.KYANOS_NETWORK || 'testnet';
 const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
@@ -19,7 +19,12 @@ async function redis(...cmd) {
 }
 
 let chain = null;
-async function sync() {
+let lastSync = 0, lastPool = 0, minersCache = { n: 0, at: 0 };
+// Each warm function instance re-checks storage at most every 1.5 s; block submission
+// is still safe because the append is an atomic compare-and-append on the height.
+async function sync(force = false) {
+  if (!force && chain && Date.now() - lastSync < 1500) return chain;
+  lastSync = Date.now();
   const n = Number(await redis('LLEN', K.blocks));
   if (!chain || n < chain.height) chain = new Chain(NETWORK);
   if (n > chain.height) {
@@ -30,7 +35,9 @@ async function sync() {
   }
   return chain;
 }
-async function loadPool() {
+async function loadPool(force = false) {
+  if (!force && Date.now() - lastPool < 2000) return;
+  lastPool = Date.now();
   const flat = (await redis('HGETALL', K.pool)) || [];
   chain.mempool.clear(); const stale = [];
   for (let i = 0; i < flat.length; i += 2) { const t = JSON.parse(flat[i + 1]); if (chain.txIndex.has(t.hash) || t.nonce < chain.account(t.from).nonce) stale.push(t.hash); else chain.mempool.set(t.hash, t); }
@@ -60,7 +67,7 @@ const methods = {
   eth_getTransactionCount: async ([a, tag]) => { if (tag === 'pending') { await loadPool(); return qty(chain.pendingNonce(a)); } return qty(chain.account(a).nonce); },
   eth_getTransactionByHash: async ([h]) => { await loadPool(); return chain.getTx(h); },
   eth_sendRawTransaction: () => { throw err(-32000, `legacy transaction types are rejected; send a KyanosPQTxV1 (type 0x${PARAMS.txType.toString(16)}) with kyn_sendTransaction`); },
-  kyn_info: async () => { await loadPool(); const miners = Number(await redis('HLEN', K.miners)) || 0; return { ...chain.stats(), client: VERSION, peers: [], miners, params: { ...PARAMS, blockReward: String(PARAMS.blockReward), maxSupply: String(PARAMS.maxSupply), minDifficulty: String(PARAMS.minDifficulty) } }; },
+  kyn_info: async () => { await loadPool(); if (Date.now() - minersCache.at > 15000) minersCache = { n: Number(await redis('HLEN', K.miners)) || 0, at: Date.now() }; const miners = minersCache.n; return { ...chain.stats(), client: VERSION, peers: [], miners, params: { ...PARAMS, blockReward: String(PARAMS.blockReward), maxSupply: String(PARAMS.maxSupply), minDifficulty: String(PARAMS.minDifficulty) } }; },
   kyn_getBlocks: ([from, count = 20]) => { const out = []; const end = Math.min(chain.height, from + Math.min(count, 200) - 1); for (let i = from; i <= end; i++) out.push(chain.blocks[i]); return out; },
   kyn_getLatestBlocks: ([count = 10]) => chain.blocks.slice(-Math.min(count, 100)).reverse().map(lite),
   kyn_getBlock: ([id]) => chain.getBlock(id),
@@ -68,7 +75,7 @@ const methods = {
   kyn_getAccount: async ([a]) => { await loadPool(); return chain.getAccount(a); },
   kyn_getMempool: async () => { await loadPool(); return [...chain.mempool.values()].map((t) => ({ hash: t.hash, from: t.from, to: t.to, value: t.value, fee: t.fee, nonce: t.nonce })); },
   kyn_sendTransaction: async ([tx]) => {
-    await loadPool();
+    await loadPool(true);
     const r = chain.addTx(tx); if (!r.ok) throw err(-32000, r.error);
     await redis('HSET', K.pool, r.hash, JSON.stringify(chain.mempool.get(r.hash)));
     return r.hash;
@@ -77,13 +84,25 @@ const methods = {
     if (!isAddress(normAddr(miner))) throw err(-32602, 'miner must be a 0x address (40 hex chars)');
     await loadPool();
     const tpl = chain.buildTemplate(miner);
-    await redis('SET', K.job(tpl.seal), JSON.stringify(tpl), 'EX', 180);
-    return { job: tpl.seal, number: tpl.header.number, difficulty: tpl.header.difficulty, parentHash: tpl.header.parentHash, timestamp: tpl.header.timestamp, txs: tpl.transactions.length };
+    let job = tpl.seal;
+    if (tpl.transactions.length) await redis('SET', K.job(tpl.seal), JSON.stringify(tpl), 'EX', 180);
+    else job = `${tpl.seal}.${tpl.header.timestamp}.${tpl.header.miner}`;      // stateless: rebuilt on submit
+    return { job, seal: tpl.seal, number: tpl.header.number, difficulty: tpl.header.difficulty, parentHash: tpl.header.parentHash, timestamp: tpl.header.timestamp, txs: tpl.transactions.length };
   },
   kyn_submitWork: async ([job, nonce]) => {
-    const raw = await redis('GET', K.job(String(job)));
-    if (!raw) return { accepted: false, error: 'stale or unknown job' };
-    const tpl = JSON.parse(raw);
+    await sync(true);
+    let tpl;
+    const parts = String(job).split('.');
+    if (parts.length === 3) {
+      const [seal, ts, miner] = parts; const parent = chain.tip; const timestamp = Number(ts);
+      const header = { chainId: chain.net.chainId, number: parent.number + 1, parentHash: parent.hash, timestamp, miner: normAddr(miner), txRoot: txRootOf([]), difficulty: String(nextDifficulty(parent, timestamp)) };
+      if (hex(sealHash(header)) !== seal) return { accepted: false, error: 'stale job: chain moved on' };
+      tpl = { header, transactions: [], seal };
+    } else {
+      const raw = await redis('GET', K.job(String(job)));
+      if (!raw) return { accepted: false, error: 'stale or unknown job' };
+      tpl = JSON.parse(raw);
+    }
     if (tpl.header.parentHash !== chain.tip.hash) return { accepted: false, error: 'stale job: chain moved on' };
     const block = chain.sealTemplate(tpl, Number(nonce));
     const before = chain.height;
@@ -92,8 +111,8 @@ const methods = {
     const { reward, ...stored } = r.block;
     const ok = Number(await redis('EVAL', APPEND, 1, K.blocks, before, JSON.stringify(stored)));
     if (!ok) { chain = null; return { accepted: false, error: 'another miner sealed this height first' }; }
-    await redis('DEL', K.job(String(job)));
-    if (r.block.transactions.length) await redis('HDEL', K.pool, ...r.block.transactions.map((t) => t.hash));
+    lastSync = Date.now();
+    if (r.block.transactions.length) { await redis('DEL', K.job(String(job))); await redis('HDEL', K.pool, ...r.block.transactions.map((t) => t.hash)); lastPool = 0; }
     await redis('HSET', K.miners, r.block.miner, String(Date.now()));
     return { accepted: true, number: r.block.number, hash: r.block.hash };
   },

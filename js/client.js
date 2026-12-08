@@ -52,7 +52,7 @@ class LocalClient {
   async getWork(a) {
     const tpl = this.chain.buildTemplate(a); this.jobs.set(tpl.seal, tpl);
     if (this.jobs.size > 50) this.jobs.delete(this.jobs.keys().next().value);
-    return { job: tpl.seal, number: tpl.header.number, difficulty: tpl.header.difficulty, parentHash: tpl.header.parentHash, timestamp: tpl.header.timestamp, txs: tpl.transactions.length };
+    return { job: tpl.seal, seal: tpl.seal, number: tpl.header.number, difficulty: tpl.header.difficulty, parentHash: tpl.header.parentHash, timestamp: tpl.header.timestamp, txs: tpl.transactions.length };
   }
   async submitWork(job, nonce) {
     const tpl = this.jobs.get(job); if (!tpl) return { accepted: false, error: 'stale job' };

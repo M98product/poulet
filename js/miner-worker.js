@@ -12,12 +12,12 @@ self.onmessage = (e) => {
       const end = performance.now() + 60;
       while (performance.now() < end) {
         for (let i = 0; i < 400; i++) {
-          if (meetsTarget(powHash(seal, n), diff)) { self.postMessage({ found: n, job: m.seal, count }); run++; return; }
+          if (meetsTarget(powHash(seal, n), diff)) { self.postMessage({ found: n, job: m.job || m.seal, count }); run++; return; }
           n += m.step; count++;
         }
       }
       const now = performance.now();
-      if (now - last > 500) { self.postMessage({ count, job: m.seal }); count = 0; last = now; }
+      if (now - last > 500) { self.postMessage({ count, job: m.job || m.seal }); count = 0; last = now; }
       setTimeout(loop, 0);
     };
     loop();

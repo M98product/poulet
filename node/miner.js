@@ -29,7 +29,7 @@ if (!isMainThread) {
       const w = await rpc('kyn_getWork', [ADDR]); if (job && w.job === job.job) return; job = w; stop();
       const base = Math.floor(Math.random() * 2 ** 40);
       for (let i = 0; i < THREADS; i++) {
-        const wk = new Worker(new URL(import.meta.url), { workerData: { seal: w.job, difficulty: w.difficulty, start: base + i, step: THREADS } });
+        const wk = new Worker(new URL(import.meta.url), { workerData: { seal: w.seal || w.job, difficulty: w.difficulty, start: base + i, step: THREADS } });
         wk.on('message', async (m) => { hashes += m.count || 0; if (m.found !== undefined) { stop(); const r = await rpc('kyn_submitWork', [w.job, m.found]).catch((e) => ({ accepted: false, error: e.message })); if (r.accepted) found++; console.log(r.accepted ? `✔ block #${r.number} ${r.hash.slice(0, 18)}…` : `✘ ${r.error}`); job = null; newJob(); } });
         workers.push(wk);
       }

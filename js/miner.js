@@ -20,7 +20,7 @@ export class Miner extends EventTarget {
       if (!force && this.job && this.job.parentHash === w.parentHash && this.job.txs === w.txs) return;
       this.job = w; this.emit('job', w);
       const base = Math.floor(Math.random() * 2 ** 40);
-      this.workers.forEach((wk, i) => wk.postMessage({ cmd: 'start', seal: w.job, difficulty: w.difficulty, start: base + i, step: this.workers.length }));
+      this.workers.forEach((wk, i) => wk.postMessage({ cmd: 'start', seal: w.seal || w.job, job: w.job, difficulty: w.difficulty, start: base + i, step: this.workers.length }));
       this.emit('state', true);
     } catch (e) { this.emit('log', '✘ ' + e.message); }
   }
@@ -29,7 +29,9 @@ export class Miner extends EventTarget {
     if (m.found !== undefined && this.job && m.job === this.job.job) {
       for (const w of this.workers) w.postMessage({ cmd: 'stop' });
       const r = await this.client.submitWork(m.job, m.found).catch((e) => ({ accepted: false, error: e.message }));
-      if (r.accepted) { this.found++; this.emit('found', r); } else this.emit('log', '✘ ' + r.error);
+      if (r.accepted) { this.found++; this.emit('found', r); }
+      else if (/stale|first|moved on/i.test(r.error || '')) this.emit('log', '↻ another miner sealed this block first, switching to the next one');
+      else this.emit('log', '✘ ' + r.error);
       this.job = null; this.refresh(true);
     }
   }
