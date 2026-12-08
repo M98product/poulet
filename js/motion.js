@@ -42,31 +42,42 @@ export function scanReveal(root = document) {
 
 // Engraving draw-in: every stroked shape traces itself, hatch fills fade in after.
 export function prepareArt(el) {
-  if (reduce || el.dataset.prepared) return;
+  if (el.dataset.prepared) return;
   const svg = el.querySelector('svg'); if (!svg) return;
   el.dataset.prepared = '1';
+  if (reduce) { el.classList.add('art-ready', 'drawn'); return; }
+  const slow = el.classList.contains('hero-art') ? 1.5 : 1;          // the hero takes its time
   const shapes = [...svg.querySelectorAll('path, line, ellipse, rect, circle, polyline')].filter((s) => !s.closest('defs, pattern, .spark'));
-  shapes.forEach((s, i) => {
-    const fill = s.getAttribute('fill');
-    if (fill && fill !== 'none' && !s.getAttribute('stroke')) { s.classList.add('fill-in'); s.style.setProperty('--d', `${0.6 + (i / shapes.length) * 1.2}s`); return; }
-    if (fill && fill.startsWith('url(')) { s.classList.add('fill-in'); }
+  const stroked = shapes.filter((s) => s.getAttribute('stroke'));
+  stroked.forEach((s, i) => {
     let len = 0; try { len = s.getTotalLength(); } catch {}
     if (!len) return;
-    s.classList.add('draw');
+    const k = i / stroked.length;
+    s.dataset.d = '1';
+    if ((s.getAttribute('fill') || '').startsWith('url(')) s.style.fillOpacity = '0';
     s.style.strokeDasharray = `${len} ${len}`; s.style.strokeDashoffset = `${len}`;
-    s.style.setProperty('--d', `${(i / shapes.length) * 1.1}s`);
-    s.style.setProperty('--dur', `${Math.min(2.2, 0.7 + len / 900)}s`);
+    s.style.setProperty('--d', `${(k * 1.4 * slow).toFixed(2)}s`);
+    s.style.setProperty('--dur', `${(Math.min(2.4, 0.8 + len / 900) * slow).toFixed(2)}s`);
+    s.style.setProperty('--fd', `${(k * 1.4 * slow + 0.9 * slow).toFixed(2)}s`);
   });
-  for (const sp of svg.querySelectorAll('.spark')) { sp.style.opacity = '0'; sp.style.transition = 'opacity 1s 1.6s'; }
+  for (const s of shapes) if (!s.getAttribute('stroke') && (s.getAttribute('fill') || '').startsWith('url(')) { s.classList.add('fill-in'); s.style.setProperty('--d', `${(1.6 * slow).toFixed(2)}s`); }
+  const sparks = [...svg.querySelectorAll('.spark')];
+  sparks.forEach((sp, i) => { sp.classList.add('spark-wait'); sp.dataset.delay = String(Math.round((1.9 * slow + i * 0.18) * 1000)); });
+  svg.getBoundingClientRect();                                        // commit the "undrawn" state with no transition…
+  for (const s of svg.querySelectorAll('[data-d]')) { s.classList.add('draw'); if (s.style.fillOpacity === '0') { s.style.fillOpacity = ''; s.classList.add('hatch'); } }
+  svg.getBoundingClientRect();                                        // …then switch transitions on
+  el.classList.add('art-ready');
   observer().observe(el);
 }
 function drawArt(el) {
-  const svg = el.querySelector('svg'); if (!svg) return;
-  requestAnimationFrame(() => {
+  const svg = el.querySelector('svg'); if (!svg || el.classList.contains('drawn')) return;
+  const go = () => {
     for (const s of svg.querySelectorAll('.draw')) s.style.strokeDashoffset = '0';
-    for (const sp of svg.querySelectorAll('.spark')) sp.style.opacity = '1';
+    for (const sp of svg.querySelectorAll('.spark-wait')) setTimeout(() => sp.classList.replace('spark-wait', 'spark-pop'), +sp.dataset.delay);
     el.classList.add('drawn');
-  });
+  };
+  // two frames so the browser paints the empty state first; the hero waits for the title
+  requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(go, el.classList.contains('hero-art') ? 350 : 0)));
 }
 
 // numbers count up the first time they scroll into view (and when they first get a value)
