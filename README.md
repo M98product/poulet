@@ -42,4 +42,6 @@ Create an address in the site's **Wallet** page (ML-DSA-65 keys are generated in
 | Signatures | ML-DSA-65 only (pk 1,952 B, sig 3,309 B), context `KYANOS_PQ_TX_V1` |
 | Execution | native transfers live; EVM execution layer is the next milestone |
 
+Emblem: illustrated from a public-domain photograph of the Zeus of Otricoli (Vatican Museums) by Jastrow, via Wikimedia Commons.
+
 Crypto: [`@noble/post-quantum`](https://github.com/paulmillr/noble-post-quantum) and [`@noble/hashes`](https://github.com/paulmillr/noble-hashes), bundled in `js/vendor/noble.js` (MIT).
