@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e7e9ff"/>
+      <stop offset=".45" stop-color="#f6f6ff"/>
+      <stop offset="1" stop-color="#fdfdfe"/>
+    </linearGradient>
+    <radialGradient id="sun" cx=".5" cy=".46" r=".35">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".95"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="r1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9cdf6"/><stop offset="1" stop-color="#f1f1fb"/></linearGradient>
+    <linearGradient id="r2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b4baf0"/><stop offset="1" stop-color="#eeeffa"/></linearGradient>
+    <linearGradient id="r3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a3aaec"/><stop offset=".7" stop-color="#eceefa"/></linearGradient>
+    <filter id="b1"><feGaussianBlur stdDeviation="6"/></filter>
+    <filter id="b2"><feGaussianBlur stdDeviation="3"/></filter>
+    <filter id="fog"><feGaussianBlur stdDeviation="28"/></filter>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <rect width="1600" height="900" fill="url(#sun)"/>
+  <path filter="url(#b1)" opacity=".7" fill="url(#r1)" d="M0 470 L140 360 L230 300 L330 390 L470 420 L620 380 L800 430 L960 360 L1100 330 L1240 380 L1380 300 L1500 350 L1600 330 V900 H0Z"/>
+  <ellipse filter="url(#fog)" cx="800" cy="470" rx="900" ry="70" fill="#fff" opacity=".9"/>
+  <path filter="url(#b2)" opacity=".85" fill="url(#r2)" d="M0 560 L120 470 L210 420 L330 510 L450 540 L560 500 L700 560 L860 590 L1000 520 L1150 470 L1260 430 L1380 500 L1500 470 L1600 520 V900 H0Z"/>
+  <ellipse filter="url(#fog)" cx="700" cy="610" rx="1000" ry="80" fill="#fff" opacity=".85"/>
+  <path opacity=".9" fill="url(#r3)" d="M0 700 L150 630 L260 600 L380 660 L520 690 L640 640 L760 670 L900 720 L1050 660 L1180 620 L1320 660 L1460 640 L1600 690 V900 H0Z"/>
+  <ellipse filter="url(#fog)" cx="800" cy="780" rx="1100" ry="120" fill="#fdfdfe"/>
+</svg>

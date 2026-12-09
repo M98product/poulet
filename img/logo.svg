@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 132" fill="none">
+  <defs>
+    <linearGradient id="kb" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a3a40"/>
+      <stop offset=".18" stop-color="#26262b"/>
+      <stop offset="1" stop-color="#141417"/>
+    </linearGradient>
+    <linearGradient id="ks" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1a1a1e"/>
+      <stop offset=".45" stop-color="#3c3c43"/>
+      <stop offset="1" stop-color="#18181b"/>
+    </linearGradient>
+    <linearGradient id="ka" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9aa6ff"/>
+      <stop offset="1" stop-color="#5b6cff"/>
+    </linearGradient>
+    <linearGradient id="kr" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a4a52"/>
+      <stop offset="1" stop-color="#1e1e22"/>
+    </linearGradient>
+    <clipPath id="kc"><rect x="8" y="58" width="112" height="70" rx="20"/></clipPath>
+  </defs>
+  <!-- outer shackle -->
+  <path d="M30 64V44a34 34 0 0 1 68 0v20" stroke="url(#ks)" stroke-width="15" stroke-linecap="round"/>
+  <!-- inner accent shackle: the second signature -->
+  <path d="M46 64V46a18 18 0 0 1 36 0v18" stroke="url(#ka)" stroke-width="7" stroke-linecap="round"/>
+  <!-- body -->
+  <rect x="8" y="58" width="112" height="70" rx="20" fill="url(#kb)"/>
+  <rect x="0" y="58" width="128" height="12" fill="url(#kr)" opacity=".9" clip-path="url(#kc)"/>
+  <rect x="8.75" y="58.75" width="110.5" height="68.5" rx="19.25" stroke="#ffffff" stroke-opacity=".08" stroke-width="1.5"/>
+  <!-- two arched windows = two signatures -->
+  <path d="M24 120V93a14 14 0 0 1 28 0v27z" fill="url(#ka)"/>
+  <path d="M76 120V93a14 14 0 0 1 28 0v27z" fill="url(#ka)"/>
+  <path d="M24 120V93a14 14 0 0 1 28 0" stroke="#000" stroke-opacity=".25" stroke-width="2"/>
+  <path d="M76 120V93a14 14 0 0 1 28 0" stroke="#000" stroke-opacity=".25" stroke-width="2"/>
+  <!-- keyholes -->
+  <circle cx="38" cy="97" r="5" fill="#141417"/>
+  <path d="M35.6 99h4.8l1.6 13h-8z" fill="#141417"/>
+  <circle cx="90" cy="97" r="5" fill="#141417"/>
+  <path d="M87.6 99h4.8l1.6 13h-8z" fill="#141417"/>
+  <!-- centre pillar notch -->
+  <rect x="62" y="88" width="4" height="28" rx="2" fill="#000" opacity=".3"/>
+</svg>

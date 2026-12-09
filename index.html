@@ -1,217 +1,262 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><script src="js/boot.js"></script><meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kyanos — Proof of Work, built for the quantum age</title>
-<meta name="description" content="Kyanos is an independent Proof-of-Work Layer 1 combining permissionless mining, EVM smart contracts and post-quantum cryptography (ML-DSA-65).">
-<meta property="og:title" content="Kyanos"><meta property="og:description" content="Independent Proof-of-Work Layer 1. Permissionless mining, EVM smart contracts, post-quantum keys."><meta property="og:image" content="brand/emblem-1024.png">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="stylesheet" href="css/site.css">
-<script type="module">import './js/ui.js';</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kovan: the Elysium wallet that needs two signatures.</title>
+<meta name="description" content="Kovan is a self-custody wallet for Elysium. Every transaction needs two signatures: your password and your passkey. Keys stay encrypted in your browser and never touch a server.">
+<meta name="theme-color" content="#fdfdfe">
+<link rel="icon" href="/img/icon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/img/icon-192.png">
+<link rel="canonical" href="https://kovanwallet.com/">
+<meta property="og:site_name" content="Kovan"><meta property="og:type" content="website"><meta property="og:url" content="https://kovanwallet.com/">
+<meta property="og:title" content="Kovan: the Elysium wallet that needs two signatures.">
+<meta property="og:description" content="Self-custody on Elysium. Password + passkey on every transaction. Nothing on our servers.">
+<meta property="og:image" content="https://kovanwallet.com/img/icon-512.png">
+<meta name="twitter:card" content="summary">
+<link rel="preload" href="/fonts/inter-tight-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/kovan.css">
+<link rel="stylesheet" href="/css/site.css">
+<script src="/js/site.js" defer></script>
 </head>
 <body>
-<div id="site-header"></div>
-<main>
-  <section class="hero wrap">
-    <div style="position:relative">
-      <div class="hero-copy">
-        <h1>Proof of Work,<br> built for the quantum age.</h1>
-        <p class="lede">An independent Layer 1. Anyone can mine it, every contract speaks EVM, and every account signs with post-quantum keys.</p>
-        <div class="btn-row"><a class="btn btn-primary" href="mine.html">Start mining</a><a class="btn btn-outline" href="#how">How it works</a></div>
+<header class="hdr"><div class="frame-wrap"><div class="frame">
+  <nav class="nav" aria-label="Primary">
+    <svg class="cross bl" viewBox="0 0 11 11"><path d="M5.5 0v11M0 5.5h11" stroke="currentColor"/></svg>
+    <svg class="cross br" viewBox="0 0 11 11"><path d="M5.5 0v11M0 5.5h11" stroke="currentColor"/></svg>
+    <a class="brand" href="/"><img src="/img/logo.svg" alt="" width="22" height="22">Kovan</a>
+    <div class="nav-links">
+      <a href="#signatures">Two signatures</a>
+      <a href="#security">Security</a>
+      <a href="#how">How it works</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <div class="nav-right">
+      <a class="btn btn-ink btn-sm" href="/app">Open wallet</a>
+    </div>
+  </nav>
+</div></div></header>
+
+<main><div class="frame-wrap"><div class="frame">
+
+<section aria-label="Introduction">
+  <div class="hero">
+    <div class="hero-sky" aria-hidden="true"><img src="/img/hero.svg" alt="" width="1600" height="900"></div>
+    <p class="ver"><span class="dot pulse"></span><span class="mono">v0.1.0</span><span>Elysium mainnet</span></p>
+    <img class="hero-mark" src="/img/logo.svg" alt="Kovan" width="116" height="120">
+    <h1><span>Two signatures.</span><span>One wallet.</span></h1>
+    <div class="ctas">
+      <a class="btn btn-ink" href="/app">Open wallet</a>
+      <a class="btn btn-line" href="#signatures">How it stays safe</a>
+    </div>
+    <p class="note">No email, no account, no server holding your keys. Kovan runs in your browser, on Elysium only, and every transaction needs your password and your passkey.</p>
+  </div>
+
+  <div class="preview">
+    <svg class="cross tl" viewBox="0 0 11 11"><path d="M5.5 0v11M0 5.5h11" stroke="currentColor"/></svg>
+    <svg class="cross tr" viewBox="0 0 11 11"><path d="M5.5 0v11M0 5.5h11" stroke="currentColor"/></svg>
+    <div class="mock" role="img" aria-label="The Kovan wallet. A balance of 12.48 HYPE on Elysium, buttons to send, receive and view activity, and a side panel showing that sending needs two signatures.">
+      <div class="mock-side" aria-hidden="true">
+        <div class="mock-brand"><img src="/img/logo.svg" alt="">Kovan</div>
+        <ul class="mock-nav">
+          <li class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M16 13h2M3 9l13-4"/></svg>Wallet</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>Send</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7 7 17M16 17H7V8"/></svg>Receive</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg>Activity</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg>Security</li>
+        </ul>
       </div>
-      <div class="hero-art art" data-art="hero" role="img" aria-label="Engraving of an anvil on a stump with a river of lines flowing into it and blue sparks rising"></div>
-    </div>
-  </section>
-
-  <div class="ticker" aria-label="Latest blocks"><div class="ticker-track" id="ticker"><div class="tick"><span class="muted">Reading the chain…</span></div></div></div>
-
-  <section class="block wrap">
-    <h2 class="section-title">Work, contracts, keys.</h2>
-    <p class="section-sub">Three things a Layer 1 should get right, built together on one chain: security anyone can add to, programs everyone already knows how to write, and accounts that stay safe after quantum computers arrive.</p>
-    <div class="rows">
-      <div class="row"><h3>Hashing<br><span class="dim">becomes</span> security.</h3>
-        <div><div class="label">Permissionless Proof of Work</div><p>Keccak-256 Proof of Work with per-block difficulty retargeting. No stake, no allow-list, no registration: point a CPU at any node and the heaviest chain wins.</p></div>
-        <a class="link act" href="mine.html">Start mining</a></div>
-      <div class="row"><h3>Contracts<br><span class="dim">become</span> portable.</h3>
-        <div><div class="label">EVM smart contracts</div><p>20-byte addresses, wei units and eth_ JSON-RPC are live today; the EVM execution layer is the next milestone, so Solidity, Hardhat and Foundry carry over. Only the signature scheme under the account changes.</p></div>
-        <a class="link act" href="docs.html#evm">Read the design</a></div>
-      <div class="row"><h3>Keys<br><span class="dim">become</span> quantum-proof.</h3>
-        <div><div class="label">ML-DSA-65 accounts (FIPS 204)</div><p>Every transaction is signed with ML-DSA-65, the lattice signature NIST standardised in 2024. ECDSA transactions are rejected by consensus, so there is no weak path left to attack.</p></div>
-        <a class="link act" href="wallet.html">Create a wallet</a></div>
-    </div>
-  </section>
-
-  <section class="block wrap">
-    <h2 class="section-title" id="const-title">Every block, one proof.</h2>
-    <p class="section-sub" id="const-sub">Each point is a recent block: its height runs left to right, its size is the work behind it. The blue spark is the tip of the chain.</p>
-    <svg class="constellation" id="constellation" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid meet" aria-label="Recent blocks drawn as a constellation"></svg>
-  </section>
-
-  <section class="block wrap" id="how">
-    <div class="split">
-      <div>
-        <h2 class="section-title">A nonce goes in,<br>a block comes out.</h2>
-        <div class="steps" style="margin-top:36px">
-          <div class="step"><h4>Mine</h4><p>Your miner takes a job from any node and searches nonces until keccak-256 of the header falls under the target.</p></div>
-          <div class="step"><h4>Seal</h4><p>The node checks the work, the parent, the timestamp, the difficulty and every ML-DSA-65 signature inside, then extends the chain.</p></div>
-          <div class="step"><h4>Settle</h4><p>The block reward and half the fees land on your address. The other half of every fee is burned for good.</p></div>
+      <div class="mock-main" aria-hidden="true">
+        <div class="mock-top"><span>Main wallet</span><span class="mono">0x7a3F…c91D · Elysium 99901</span></div>
+        <div class="mock-body">
+          <div class="mock-bal tnum">12.48 <span style="color:var(--ink-3)">HYPE</span></div>
+          <div class="mock-sub tnum">≈ $412.06 · block 18,402,117</div>
+          <div class="mock-acts">
+            <div class="mock-act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M7 17 17 7M8 7h9v9"/></svg>Send</div>
+            <div class="mock-act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M17 7 7 17M16 17H7V8"/></svg>Receive</div>
+            <div class="mock-act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>Activity</div>
+          </div>
+          <div class="mock-list">
+            <div class="mock-row"><span class="tok">H</span><span class="grow"><span class="t">HYPE</span><br><span class="s">Elysium native gas</span></span><span class="tnum t">12.48</span></div>
+            <div class="mock-row"><span class="tok" style="background:#eef0ff;color:var(--accent)">↗</span><span class="grow"><span class="t">Sent 2.00 HYPE</span><br><span class="s">to 0x91c4…0B2e · 2 of 2 signatures</span></span><span class="s ok-t">Confirmed</span></div>
+            <div class="mock-row"><span class="tok" style="background:#eef0ff;color:var(--accent)">↙</span><span class="grow"><span class="t">Received 14.48 HYPE</span><br><span class="s">from 0x2aB1…5e18</span></span><span class="s ok-t">Confirmed</span></div>
+          </div>
         </div>
       </div>
-      <div class="art" data-art="chain" role="img" aria-label="Engraving of four blocks joined by a chain over a ribbon of lines"></div>
-    </div>
-  </section>
-
-  <section class="block wrap">
-    <h2 class="section-title">What a post-quantum<br>Proof of Work unlocks.</h2>
-    <p class="section-sub">Bitcoin's security model, Ethereum's programming model and a signature scheme built for the next thirty years, in one place.</p>
-    <div class="grid-cards">
-      <div class="card-inset pad span-7">
-        <h3>Keys that outlive Shor</h3>
-        <p>Elliptic-curve keys fall to a large enough quantum computer. Kyanos accounts are ML-DSA-65 from genesis: a 1,952-byte public key, a 3,309-byte signature, security resting on module lattices.</p>
-        <div class="art" data-art="lattice" style="max-width:340px;margin:24px auto 0"></div>
-        <div class="chips"><span><span class="dim">SIG /</span> ML-DSA-65</span><span><span class="dim">HASH /</span> keccak-256</span><span><span class="dim">ADDR /</span> 20 bytes</span><span><span class="dim">TX /</span> type 0x4b</span></div>
-      </div>
-      <div class="card-inset pad span-5" style="display:flex;flex-direction:column">
-        <h3>Mining nobody gates</h3>
-        <p>No pool contract, no validator set, no token to lock. Run the CLI miner on a server or press start in a browser tab: the first valid nonce wins the block.</p>
-        <div class="art" data-art="emblem-plate" style="max-width:360px;margin:auto auto 0;padding-top:24px"></div>
-      </div>
-      <div class="card-inset pad span-5">
-        <h3>Solidity as you know it</h3>
-        <p>Familiar 0x addresses and eth_ JSON-RPC are already live. The EVM execution layer is the next milestone: contracts will deploy unchanged, wallets swap ECDSA for ML-DSA-65 underneath.</p>
-        <div class="art" data-art="column" style="max-width:280px;margin:24px auto 0"></div>
-      </div>
-      <div class="card-inset pad span-7">
-        <h3>A fixed, halving supply</h3>
-        <p>2 KYN per block, halving every 2,100,000 blocks, 8,400,000 KYN ever. No premine and no allocation: every coin in circulation was mined. Half of every fee is burned.</p>
-        <div class="chips"><span><span class="dim">REWARD /</span> 2 KYN</span><span><span class="dim">HALVING /</span> 2.1M blocks</span><span><span class="dim">MAX /</span> 8.4M KYN</span><span><span class="dim">BURN /</span> 50 % of fees</span></div>
-      </div>
-      <div class="card-inset pad span-12">
-        <h3>Mine from a browser tab</h3>
-        <p>The same consensus code runs in the node and in this page. Open the miner, choose your threads, and watch your blocks appear in the explorer.</p>
-        <div style="margin-top:20px"><a class="btn btn-spark sm" href="mine.html">Open the miner</a></div>
+      <div class="mock-panel" aria-hidden="true">
+        <h4>Where your keys are</h4>
+        <dl class="kv">
+          <div><dt>Our servers</dt><dd>Nothing</dd></div>
+          <div><dt>This browser</dt><dd>Encrypted vault</dd></div>
+          <div><dt>Network</dt><dd>Elysium only</dd></div>
+        </dl>
+        <div class="sigbox">
+          <p>Sending 2.00 HYPE needs</p>
+          <div class="sigstep done"><span class="n">1</span>Password<span class="st">signed</span></div>
+          <div class="sigstep done"><span class="n">2</span>Passkey<span class="st">signed</span></div>
+        </div>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="block wrap">
-    <div class="card-inset" style="padding:36px 40px">
-      <h2 class="heading" style="font-size:2.2rem;margin:0">What's live</h2>
-      <div class="muted" style="font-size:13px;margin-top:6px" id="live-src">Reading the chain…</div>
-      <div class="stats">
-        <div class="stat"><div><h4>Block height</h4><small>latest sealed block</small></div><div class="num" id="s-height">—</div></div>
-        <div class="stat"><div><h4>Block time</h4><small>mean over the last 30 blocks</small></div><div class="num" id="s-time">—</div></div>
-        <div class="stat"><div><h4>Difficulty</h4><small>expected hashes per block</small></div><div class="num" id="s-diff">—</div></div>
-        <div class="stat"><div><h4>Hashrate</h4><small>estimate from difficulty / block time</small></div><div class="num" id="s-rate">—</div></div>
-        <div class="stat"><div><h4>Mined</h4><small>KYN issued so far</small></div><div class="num" id="s-issued">—</div></div>
-        <div class="stat"><div><h4>Burned</h4><small>KYN removed by fees</small></div><div class="num" id="s-burn">—</div></div>
-      </div>
+<section class="sec" aria-labelledby="proof">
+  <svg class="cross tl" viewBox="0 0 11 11"><path d="M5.5 0v11M0 5.5h11" stroke="currentColor"/></svg>
+  <svg class="cross tr" viewBox="0 0 11 11"><path d="M5.5 0v11M0 5.5h11" stroke="currentColor"/></svg>
+  <h2 id="proof" class="sr">How it is built</h2>
+  <dl class="stats reveal">
+    <div class="stat"><dt>private keys or phrases stored on our servers</dt><dd class="tnum">0</dd></div>
+    <div class="stat"><dt>signatures needed for every transaction</dt><dd class="tnum">2</dd></div>
+    <div class="stat"><dt>network it will ever sign for: Elysium, chain 99901</dt><dd class="tnum">1</dd></div>
+    <div class="stat txt"><b>By design, not by promise.</b><span>There is no backend that receives a key. Kovan is static files, your browser and the Elysium public RPC.</span></div>
+  </dl>
+</section>
+
+<section id="signatures" class="sec" aria-labelledby="sig-h">
+  <svg class="cross tl" viewBox="0 0 11 11"><path d="M5.5 0v11M0 5.5h11" stroke="currentColor"/></svg>
+  <svg class="cross tr" viewBox="0 0 11 11"><path d="M5.5 0v11M0 5.5h11" stroke="currentColor"/></svg>
+  <div class="reveal">
+    <div class="sec-head">
+      <div class="eyebrow"><span class="dot"></span>Double signature</div>
+      <h2 id="sig-h">A stolen password moves nothing.</h2>
+      <p>Your key is locked twice. The first lock opens with your password, the second only with your passkey. To sign, Kovan needs both, every time.</p>
     </div>
-  </section>
+    <ul class="cards">
+      <li class="card">
+        <div class="vis" aria-hidden="true"><div class="panel">
+          <div class="ph">Signature 1 of 2</div>
+          <dl class="kv"><div><dt>Factor</dt><dd>Password</dd></div><div><dt>Derivation</dt><dd class="mono">PBKDF2 · 600k</dd></div><div><dt>Opens</dt><dd>Lock 1</dd></div></dl>
+        </div></div>
+        <h3>Something you know</h3>
+        <p>Your password is stretched 600,000 times before it becomes a key. Guessing it is slow by design, and it is never sent anywhere.</p>
+      </li>
+      <li class="card">
+        <div class="vis" aria-hidden="true"><div class="panel">
+          <div class="ph">Signature 2 of 2</div>
+          <dl class="kv"><div><dt>Factor</dt><dd>Passkey</dd></div><div><dt>Proof</dt><dd>Face ID · fingerprint</dd></div><div><dt>Opens</dt><dd>Lock 2</dd></div></dl>
+        </div></div>
+        <h3>Something you have</h3>
+        <p>A passkey on your phone or laptop produces a secret that never leaves its chip. Without the device and your face or finger, lock 2 stays shut.</p>
+      </li>
+      <li class="card">
+        <div class="vis" aria-hidden="true"><div class="panel">
+          <div class="ph">Sign 2.00 HYPE</div>
+          <dl class="kv"><div><dt>Password only</dt><dd class="bad-t">Refused</dd></div><div><dt>Passkey only</dt><dd class="bad-t">Refused</dd></div><div><dt>Both</dt><dd class="ok-t">Signed</dd></div></dl>
+        </div></div>
+        <h3>Both or nothing</h3>
+        <p>The signing key is derived from the two secrets together. One alone does not shorten the work for an attacker; it simply decrypts nothing.</p>
+      </li>
+    </ul>
+  </div>
+</section>
 
-  <section class="block wrap">
-    <h2 class="section-title">Or run the node yourself.</h2>
-    <p class="section-sub">One process holds the chain, serves JSON-RPC, hands out mining jobs and syncs with its peers by heaviest chain. No dependencies beyond Node.js.</p>
-    <div class="three">
-      <div><h4>Start a node</h4><p>Clone the repository and run <code>node node/server.js</code>. It creates the genesis block, opens JSON-RPC on port 8545 and serves this site.</p></div>
-      <div><h4>Peer it</h4><p>Pass <code>--peers</code> with other nodes' URLs. New blocks and transactions are relayed; the heaviest valid chain is adopted.</p></div>
-      <div><h4>Mine it</h4><p>Run <code>node node/miner.js --address 0x…</code> on every core you have. Rewards go to your ML-DSA-65 account.</p></div>
+<section id="security" class="sec" aria-labelledby="sec-h">
+  <svg class="cross tl" viewBox="0 0 11 11"><path d="M5.5 0v11M0 5.5h11" stroke="currentColor"/></svg>
+  <svg class="cross tr" viewBox="0 0 11 11"><path d="M5.5 0v11M0 5.5h11" stroke="currentColor"/></svg>
+  <div class="reveal">
+    <div class="sec-head">
+      <div class="eyebrow"><span class="dot"></span>Security</div>
+      <h2 id="sec-h">Built to say no.</h2>
+      <p>Most wallet losses come from a wrong address, a wrong network or a page that should not have been trusted. Kovan checks each before it signs.</p>
     </div>
-    <div class="split" style="align-items:start">
-      <div><h3 class="heading" style="font-size:1.9rem;margin:0 0 12px">Networks</h3>
-        <table class="table"><thead><tr><th>Network</th><th>Chain id</th><th>Status</th></tr></thead><tbody>
-          <tr><td class="h">devnet</td><td class="mono">7740</td><td>local: your own node or browser</td></tr>
-          <tr><td class="h">testnet</td><td class="mono">7741</td><td>live · public node behind this site</td></tr>
-          <tr><td class="h">mainnet</td><td class="mono">7742</td><td>reserved · genesis to be announced</td></tr>
-        </tbody></table>
-        <p class="muted" style="font-size:13px;margin-top:12px">Chain ids are fixed in the genesis of each network; protocol changes ship as named forks with a block number.</p>
-        <div style="margin-top:20px"><a class="btn btn-primary sm" href="network.html">Network details</a></div>
-      </div>
-      <pre class="code"><span class="c"># run a node and mine to your address</span>
-git clone https://github.com/M98product/poulet kyanos && cd kyanos
-node node/server.js --network devnet --port 8545
+    <ul class="cards">
+      <li class="card">
+        <div class="vis" aria-hidden="true"><div class="panel">
+          <div class="ph">Network check</div>
+          <dl class="kv"><div><dt>Expected</dt><dd class="mono">99901</dd></div><div><dt>RPC answered</dt><dd class="mono">99901</dd></div></dl>
+          <div class="foot"><span style="color:var(--ink-3)">Elysium</span><span class="pill ink">Safe to sign</span></div>
+        </div></div>
+        <h3>Elysium, and only Elysium</h3>
+        <p>Before every signature Kovan asks the RPC for its chain ID. If it is not 99901, nothing is signed. Transactions carry the chain ID, so they cannot be replayed elsewhere.</p>
+      </li>
+      <li class="card">
+        <div class="vis" aria-hidden="true"><div class="panel">
+          <div class="ph">Look-alike address</div>
+          <div style="padding:10px 12px" class="addr"><mark>0x91c4</mark>e7…a3f2<mark>0B2e</mark></div>
+          <div class="foot"><span class="bad-t" style="font-weight:500">Not the one you used before</span><span class="pill bad">Stop</span></div>
+        </div></div>
+        <h3>Address poisoning guard</h3>
+        <p>If a new address starts and ends like one you have sent to before, Kovan stops you and shows both side by side. First-time recipients are flagged too.</p>
+      </li>
+      <li class="card">
+        <div class="vis" aria-hidden="true"><div class="panel">
+          <dl class="kv"><div><dt>Auto-lock</dt><dd>5 min</dd></div><div><dt>Clipboard</dt><dd>Wiped after 60 s</dd></div><div><dt>Key in memory</dt><dd>Only while signing</dd></div></dl>
+        </div></div>
+        <h3>The key is never left lying around</h3>
+        <p>The decrypted key exists only for the instant it signs, then it is dropped. The wallet locks itself when you step away.</p>
+      </li>
+      <li class="card">
+        <div class="vis" aria-hidden="true"><div class="panel">
+          <div class="ph">Scripts allowed on this page</div>
+          <dl class="kv"><div><dt>kovanwallet.com</dt><dd class="ok-t">Yes</dd></div><div><dt>Any other site</dt><dd class="bad-t">Blocked</dd></div><div><dt>Trackers</dt><dd>None</dd></div></dl>
+        </div></div>
+        <h3>No third-party code</h3>
+        <p>A strict content security policy lets the page talk to the Elysium RPC and a price feed, and nothing else. No analytics, no CDN, no ads.</p>
+      </li>
+      <li class="card">
+        <div class="vis" aria-hidden="true"><div class="panel">
+          <div class="ph">Encrypted vault</div>
+          <dl class="kv"><div><dt>Cipher</dt><dd class="mono">AES-256-GCM</dd></div><div><dt>Key mixing</dt><dd class="mono">HKDF-SHA256</dd></div><div><dt>Where</dt><dd>This browser</dd></div></dl>
+        </div></div>
+        <h3>Standard, audited cryptography</h3>
+        <p>Encryption uses the browser's built-in Web Crypto. Keys and phrases follow BIP-39 and BIP-44, so you can always recover them elsewhere.</p>
+      </li>
+      <li class="card">
+        <div class="vis" aria-hidden="true"><div class="panel">
+          <div class="ph">Before you send</div>
+          <dl class="kv"><div><dt>Amount</dt><dd class="tnum">2.00 HYPE</dd></div><div><dt>Network fee</dt><dd class="tnum">0.0000214 HYPE</dd></div><div><dt>To</dt><dd class="mono">0x91c4…0B2e</dd></div></dl>
+        </div></div>
+        <h3>You see exactly what you sign</h3>
+        <p>Amount, fee, recipient and network are shown in full on the review screen. No blind signing, ever.</p>
+      </li>
+    </ul>
+  </div>
+</section>
 
-<span class="c"># in another shell</span>
-node node/miner.js --rpc http://127.0.0.1:8545/rpc \
-  --address 0xYOUR_KYANOS_ADDRESS --threads 4
+<section id="how" class="sec" aria-labelledby="how-h">
+  <svg class="cross tl" viewBox="0 0 11 11"><path d="M5.5 0v11M0 5.5h11" stroke="currentColor"/></svg>
+  <svg class="cross tr" viewBox="0 0 11 11"><path d="M5.5 0v11M0 5.5h11" stroke="currentColor"/></svg>
+  <div class="sec-head reveal">
+    <div class="eyebrow"><span class="dot"></span>How it works</div>
+    <h2 id="how-h">Four steps, about two minutes.</h2>
+  </div>
+  <div class="steps" data-steps>
+    <div class="step"><span class="k">01</span><h3>Create or import</h3><p>A new 12-word phrase, or bring one you already have. A private key works too.</p><div class="bar"><i></i></div></div>
+    <div class="step"><span class="k">02</span><h3>Write it down</h3><p>Copy the phrase on paper. Kovan checks three words before going on.</p><div class="bar"><i></i></div></div>
+    <div class="step"><span class="k">03</span><h3>Set both signatures</h3><p>Choose a password, then register a passkey with your device.</p><div class="bar"><i></i></div></div>
+    <div class="step"><span class="k">04</span><h3>Send on Elysium</h3><p>Fund the address with HYPE and send, signing twice each time.</p><div class="bar"><i></i></div></div>
+  </div>
+</section>
 
-<span class="c"># ask the chain</span>
-curl -s -X POST localhost:8545/rpc -H 'content-type: application/json' \
-  -d '{"jsonrpc":"2.0","id":1,"method":"eth_blockNumber"}'</pre>
-    </div>
-  </section>
-</main>
-<div id="site-footer"></div>
+<section id="faq" class="sec" aria-labelledby="faq-h">
+  <svg class="cross tl" viewBox="0 0 11 11"><path d="M5.5 0v11M0 5.5h11" stroke="currentColor"/></svg>
+  <svg class="cross tr" viewBox="0 0 11 11"><path d="M5.5 0v11M0 5.5h11" stroke="currentColor"/></svg>
+  <div class="sec-head reveal"><h2 id="faq-h">Questions</h2></div>
+  <div class="faq">
+    <details><summary>Can Kovan see or move my funds?</summary><p>No. Your key is created and encrypted in your browser. Kovan has no server that receives it, and the site is static files. Only someone with your password and your passkey, or your recovery phrase, can sign.</p></details>
+    <details><summary>What happens if I lose my passkey or forget my password?</summary><p>Your recovery phrase restores everything. Import it on a new device and set two new signatures. Without the phrase and without both signatures, nobody can recover the wallet, including us.</p></details>
+    <details><summary>My device does not support passkeys. Can I still use Kovan?</summary><p>Yes. If your browser cannot produce a passkey secret, Kovan asks for a separate signing code instead. Use a code that is different from your password: the two together protect the key.</p></details>
+    <details><summary>Which network and token does Kovan support?</summary><p>Elysium mainnet only (chain ID 99901), with HYPE, the network's gas token. Kovan refuses to sign if the RPC reports another chain.</p></details>
+    <details><summary>Which RPC does Kovan use?</summary><p>The free public Elysium RPC from Kinetiq, rpc.elysium.kinetiq.xyz. It is shared by every user, so it can slow down at busy times. Your keys never go to it, only signed transactions.</p></details>
+    <details><summary>Is double signature the same as a multisig?</summary><p>Not quite. A multisig is a smart contract that checks two keys on-chain. Kovan's double signature protects a single key with two independent secrets, so it works with any address and costs nothing extra in gas. An on-chain multisig mode is planned.</p></details>
+  </div>
+</section>
 
-<script type="module">
-import { mountChrome, short, ago, fmtDiff, fmtHash, fmtKyn, fmtNum, cubeSvg, esc } from './js/ui.js';
-import { getClient } from './js/client.js';
-mountChrome();
-const client = await getClient();
-document.getElementById('live-src').textContent = client.mode === 'remote' ? `Source: ${client.label} · kyn_info, refreshed every 10 s` : 'Source: the Kyanos devnet running in this browser · mine a block to move these numbers';
+<section class="sec">
+  <svg class="cross tl" viewBox="0 0 11 11"><path d="M5.5 0v11M0 5.5h11" stroke="currentColor"/></svg>
+  <svg class="cross tr" viewBox="0 0 11 11"><path d="M5.5 0v11M0 5.5h11" stroke="currentColor"/></svg>
+  <div class="cta">
+    <img src="/img/logo.svg" alt="" width="62" height="64">
+    <h2>Lock it twice.</h2>
+    <a class="btn btn-ink btn-lg" href="/app">Open wallet</a>
+  </div>
+  <div class="foot-row">
+    <span>© 2026 Kovan · kovanwallet.com</span>
+    <div class="foot-links"><a href="#security">Security</a><a href="#faq">FAQ</a><a href="https://elysium.kinetiq.xyz/explorer" target="_blank" rel="noopener noreferrer">Elysium explorer</a></div>
+  </div>
+</section>
 
-let constTip = null;
-function drawConstellation(blocks) {
-  const svg = document.getElementById('constellation');
-  if (blocks[0] && blocks[0].hash === constTip) return; const first = constTip === null; constTip = blocks[0] && blocks[0].hash;
-  svg.classList.toggle('no-anim', !first);
-  const bs = blocks.slice().reverse();
-  if (bs.length < 2) {
-    svg.innerHTML = `<text x="600" y="210" text-anchor="middle" fill="currentColor" style="font-family:var(--font-heading);font-size:22px">Only genesis so far — <a href="mine.html"><tspan fill="var(--spark)" text-decoration="underline">mine the first block</tspan></a></text>`;
-    return;
-  }
-  const maxD = Math.max(...bs.map((b) => Number(b.difficulty)));
-  const pts = bs.map((b, i) => {
-    const seed = parseInt(b.hash.slice(10, 18), 16);
-    return { b, x: 60 + (i / (bs.length - 1)) * 1080, y: 60 + (seed % 300), r: 1.6 + 4 * Math.sqrt(Number(b.difficulty) / maxD) };
-  });
-  let s = '';
-  for (let i = 1; i < pts.length; i++) if (i % 3 !== 0) s += `<line style="--d:${(i * 0.035).toFixed(2)}s" x1="${pts[i - 1].x}" y1="${pts[i - 1].y}" x2="${pts[i].x}" y2="${pts[i].y}" stroke="currentColor" stroke-width=".6" opacity=".35"/>`;
-  pts.forEach((p, i) => {
-    const last = i === pts.length - 1;
-    s += last ? `<g class="spark" transform="translate(${p.x} ${p.y})" stroke="var(--spark)" stroke-width="2.4" stroke-linecap="round">${[-60, -28, 0, 28, 60].map((a) => `<line x1="4" y1="0" x2="${a ? 11 : 13}" y2="0" transform="rotate(${a})"/>`).join('')}</g>`
-      : `<a href="explorer.html#/block/${p.b.number}"><circle style="--d:${(i * 0.035).toFixed(2)}s" cx="${p.x}" cy="${p.y}" r="${p.r.toFixed(1)}" fill="currentColor"><title>Block ${p.b.number} · ${short(p.b.hash)}</title></circle></a>`;
-  });
-  svg.innerHTML = s;
-  document.getElementById('const-title').textContent = `${fmtNum(bs[bs.length - 1].number)} blocks, one proof each.`;
-}
-
-let lastHeight = null;
-function renderTicker(info, blocks) {
-  const stat = (k, v) => `<div class="tick stat-tick"><span><span class="k">${k}</span><b>${v}</b></span></div>`;
-  const stats = [
-    stat('Height', '#' + fmtNum(info.height)),
-    stat('Difficulty', fmtDiff(info.difficulty)),
-    stat('Hashrate', info.avgBlockTime ? fmtHash(info.hashrate) : '—'),
-    stat('Block reward', fmtKyn(info.reward, 2) + ' KYN'),
-    stat('Mined', fmtKyn(info.issued, 0) + ' KYN'),
-    stat('Mempool', info.mempool + ' tx'),
-  ];
-  const blk = blocks.slice(0, 14).map((b) => `<a class="tick${lastHeight !== null && b.number > lastHeight ? ' new' : ''}" href="explorer.html#/block/${b.number}">${cubeSvg}<span><span class="k">Block</span><b>#${fmtNum(b.number)}</b><small>${short(b.hash, 8, 4)} <em>${b.transactions.length} tx</em> · ${b.number === 0 ? 'genesis' : ago(b.timestamp)}</small></span></a>`);
-  if (info.height === 0) blk.push(`<a class="tick" href="mine.html"><span><span class="k">Next</span><b style="color:var(--spark)">Mine block #1 →</b></span></a>`);
-  // interleave stats and blocks, then repeat until the strip is wider than any screen
-  let items = []; const n = Math.max(stats.length, blk.length);
-  for (let i = 0; i < n; i++) { if (blk[i]) items.push(blk[i]); if (stats[i]) items.push(stats[i]); }
-  while (items.length < 16) items = items.concat(items);
-  const html = items.join('');
-  document.getElementById('ticker').innerHTML = html + html;
-  lastHeight = info.height;
-}
-
-async function refresh() {
-  try {
-    const [info, blocks] = await Promise.all([client.info(), client.latestBlocks(40)]);
-    document.getElementById('s-height').textContent = fmtNum(info.height);
-    document.getElementById('s-time').textContent = info.avgBlockTime ? info.avgBlockTime.toFixed(1) + 's' : '—';
-    document.getElementById('s-diff').textContent = fmtDiff(info.difficulty);
-    document.getElementById('s-rate').textContent = info.avgBlockTime ? fmtHash(info.hashrate) : '—';
-    document.getElementById('s-issued').textContent = fmtKyn(info.issued, 0);
-    document.getElementById('s-burn').textContent = fmtKyn(info.burned, 2);
-    renderTicker(info, blocks);
-    drawConstellation(blocks);
-  } catch (e) { document.getElementById('live-src').textContent = 'Chain unreachable: ' + esc(e.message); }
-}
-refresh(); setInterval(refresh, 10000);
-</script>
+</div></div></main>
 </body>
 </html>
